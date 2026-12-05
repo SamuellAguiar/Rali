@@ -1,0 +1,86 @@
+% Diagramas da modelagem do banco de dados (docs/modelagem/).
+% Gerados por build.sh: página 1 = modelo conceitual, página 2 = modelo no Firestore.
+\documentclass[tikz,border=12pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.multipart,fit}
+
+\tikzset{
+  ent/.style={rectangle split, rectangle split parts=2, draw, thick, text width=4.9cm,
+    align=left, font=\footnotesize, rectangle split part fill={black!12,white}, inner sep=5pt},
+  rel/.style={font=\footnotesize\itshape, fill=white, inner sep=2pt},
+  card/.style={font=\footnotesize\bfseries, inner sep=2pt},
+  nota/.style={draw, dashed, rounded corners=2pt, align=left, font=\footnotesize, inner sep=7pt},
+  doc/.style={rectangle split, rectangle split parts=2, draw, thick, text width=5.3cm,
+    align=left, font=\scriptsize\ttfamily, rectangle split part fill={black!12,white}, inner sep=5pt, anchor=north},
+  ref/.style={-{Stealth[length=2.5mm]}, dashed, thick},
+  reflabel/.style={font=\scriptsize\ttfamily, fill=white, inner sep=1.5pt},
+}
+
+\begin{document}
+
+% ---------------------------------------------------------------- conceitual
+\begin{tikzpicture}
+  \node[font=\large\bfseries] at (7.4,2.4) {Rali: modelo conceitual};
+
+  \node[ent] (prop) at (0,0) {\textbf{Proprietário}\nodepart{two}uid (conta no Firebase Authentication)\\ e-mail e senha\\ e-mail confirmado};
+  \node[ent] (esp) at (7.4,0) {\textbf{Espaço}\nodepart{two}id (gerado do nome)\\ nome\\ endereço\\ publicado (sim ou não)\\ criado em};
+  \node[ent] (qua) at (14.8,0) {\textbf{Quadra}\nodepart{two}id\\ nome\\ piso (saibro, rápido ou grama)\\ ativa (sim ou não)\\ ordem de exibição};
+
+  \node[ent] (cli) at (0,-5.4) {\textbf{Cliente}\nodepart{two}telefone (identifica o cliente)\\ nome completo\\ \textit{não tem conta: os dados ficam na reserva}};
+  \node[ent] (res) at (7.4,-5.4) {\textbf{Reserva}\nodepart{two}código TN-XXXX-XXXX-XXXX-XXXX\\ data e hora (1 hora)\\ nome e telefone do cliente\\ status (ativa ou cancelada)\\ criada em, cancelada em};
+  \node[ent] (blo) at (14.8,-5.4) {\textbf{Bloqueio}\nodepart{two}data e hora (1 hora)\\ motivo (opcional, só o proprietário vê)};
+
+  \draw[thick] (prop.east) -- node[rel]{administra}
+    node[card, pos=0.1, above]{1} node[card, pos=0.9, above]{1} (esp.west);
+  \draw[thick] (esp.east) -- node[rel]{tem}
+    node[card, pos=0.1, above]{1} node[card, pos=0.9, above]{N} (qua.west);
+  \draw[thick] (cli.east) -- node[rel]{faz}
+    node[card, pos=0.1, above]{1} node[card, pos=0.9, above]{N} (res.west);
+  \draw[thick] (qua.south west) -- node[rel]{recebe}
+    node[card, pos=0.1, above left]{1} node[card, pos=0.9, above left]{N} (res.north east);
+  \draw[thick] (qua.south) -- node[rel]{tem}
+    node[card, pos=0.12, right]{1} node[card, pos=0.88, right]{N} (blo.north);
+
+  \node[nota, anchor=north, text width=15.4cm] at (7.4,-8.4) {%
+    \textbf{Regras que o modelo garante}\\[2pt]
+    $\bullet$ Uma quadra, numa data e hora, tem no máximo uma reserva ativa \emph{ou} um bloqueio.\\
+    $\bullet$ Um cliente (telefone) tem no máximo 2 reservas ativas por dia em cada espaço.\\
+    $\bullet$ Reservas de 1 hora, das 07h às 22h (último início às 21h), de hoje até 6 dias à frente.\\
+    $\bullet$ O código da reserva é secreto: quem o tem consulta e cancela. O proprietário também cancela, com o motivo.\\
+    $\bullet$ Reserva cancelada não é apagada: fica no histórico e no relatório de locações.};
+\end{tikzpicture}
+
+% ---------------------------------------------------------------- Firestore
+\begin{tikzpicture}
+  \node[font=\large\bfseries] at (7.2,1.2) {Rali: coleções no Cloud Firestore};
+
+  \node[doc] (auth) at (0,0) {\textbf{Firebase Authentication}\nodepart{two}uid\\ email\\ senha (fica só no Auth)\\ emailVerified: bool};
+  \node[doc] (admins) at (7.2,0) {\textbf{admins/\{uid\}}\nodepart{two}venueId: string};
+  \node[doc] (bookings) at (14.4,0) {\textbf{bookings/\{código\}}\\ \textnormal{\textit{id: TN-XXXX-XXXX-XXXX-XXXX}}\nodepart{two}venueId: string\\ venueName: string (cópia)\\ courtId: string\\ courtName: string (cópia)\\ surface: string (cópia)\\ date: string AAAA-MM-DD\\ hour: int (7 a 21)\\ clientName: string (5 a 80)\\ clientPhone: string (DDD+número)\\ status: "active" ou "cancelled"\\ createdAt: timestamp (servidor)\\ cancelledAt: timestamp (se cancelada)};
+  \node[doc] (venues) at (7.2,-2.6) {\textbf{venues/\{venueId\}}\\ \textnormal{\textit{id: gerado do nome (arena-ouro-preto)}}\nodepart{two}name: string (3 a 40)\\ address: string (até 80)\\ ownerUid: string\\ published: bool\\ createdAt: timestamp (servidor)};
+
+  \draw[ref] (admins.south) -- node[reflabel, right]{venueId} (venues.north);
+  \draw[ref] (venues.west) -| node[reflabel, pos=0.25, above]{ownerUid} (auth.south);
+  \draw[ref] (bookings.west |- venues.east) -- node[reflabel, above]{venueId} (venues.east);
+
+  % subcoleções de venues/{venueId}
+  \node[doc] (courts) at (0,-7.0) {\textbf{courts/\{courtId\}}\nodepart{two}name: string (1 a 30)\\ surface: "saibro", "rapido"\\ \phantom{surface: }ou "grama"\\ active: bool\\ order: int};
+  \node[doc] (slots) at (7.2,-7.0) {\textbf{slots/\{courtId\_AAAAMMDD\_HH\}}\\ \textnormal{\textit{trava do horário (pública)}}\nodepart{two}courtId: string\\ date: string\\ hour: int\\ bookingHash: SHA-256 do código};
+  \node[doc] (blocks) at (14.4,-7.0) {\textbf{blocks/\{courtId\_AAAAMMDD\_HH\}}\\ \textnormal{\textit{bloqueio (público)}}\nodepart{two}courtId: string\\ date: string\\ hour: int};
+  \node[doc] (clientdays) at (0,-10.4) {\textbf{clientDays/\{telefone\_AAAAMMDD\_n\}}\\ \textnormal{\textit{bilhete do limite diário (n = 1 ou 2)}}\nodepart{two}phone: string\\ date: string\\ n: int (1 ou 2)\\ bookingHash: SHA-256 do código};
+  \node[doc] (proofs) at (7.2,-10.4) {\textbf{proofs/\{SHA-256 do código\}}\\ \textnormal{\textit{prova privada (ninguém lê)}}\nodepart{two}token: código da reserva\\ courtId: string\\ date: string\\ hour: int\\ phone: string\\ ticketId: id do bilhete};
+  \node[doc] (notes) at (14.4,-10.4) {\textbf{blockNotes/\{courtId\_AAAAMMDD\_HH\}}\\ \textnormal{\textit{motivo do bloqueio (só o dono)}}\nodepart{two}reason: string (até 200)};
+
+  \node[draw, dashed, rounded corners=4pt, inner sep=9pt, fit=(courts)(slots)(blocks)(clientdays)(proofs)(notes),
+    label={[font=\footnotesize\itshape, anchor=south west]north west:subcoleções de venues/\{venueId\}}] (sub) {};
+  \draw[thick] (venues.south) -- (venues.south |- sub.north);
+
+  \node[nota, anchor=north, text width=19.2cm, font=\scriptsize, yshift=-6pt] at (sub.south) {%
+    \textbf{Como ler:} seta tracejada = o campo guarda o id do documento apontado; \texttt{(cópia)} = valor copiado na hora da reserva, para o histórico não mudar se a quadra ou o espaço forem renomeados.\\
+    \texttt{bookingHash} = SHA-256 do código da reserva. A trava (\texttt{slots}) e o bilhete (\texttt{clientDays}) são públicos e guardam só o hash; a prova (\texttt{proofs}), que ninguém lê, guarda o código e liga os três para as regras de segurança.};
+
+\end{tikzpicture}
+
+\end{document}

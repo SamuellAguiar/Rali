@@ -1,0 +1,142 @@
+\newcommand{\docnome}{Estrutura Analítica do Projeto (EAP)}
+\newcommand{\docversao}{1.2}
+\newcommand{\docdata}{05/12/2026}
+\input{base}
+
+\tikzset{
+  raiz/.style={draw, thick, rounded corners=3pt, fill=black!8, minimum width=9cm, minimum height=1cm, align=center, font=\small\bfseries},
+  entrega/.style={draw, rounded corners=2pt, fill=black!4, text width=4.3cm, minimum height=1.35cm, align=left, font=\footnotesize\bfseries},
+  pacotes/.style={draw, rounded corners=2pt, text width=8.9cm, minimum height=1.35cm, align=left, font=\scriptsize},
+}
+% \linha{posição}{título}{pacotes}
+\newcommand{\linha}[3]{%
+  \node[entrega, anchor=west] (e#1) at (0.6,-#1*1.85) {#2};
+  \node[pacotes, anchor=west] at ($(e#1.east)+(0.25,0)$) {#3};
+  \draw (0,-#1*1.85) -- (e#1.west);
+}
+
+\begin{document}
+
+\capa
+
+\historicorevisao{
+  31/10/2026 & 1.0 & Criação do documento: decomposição do trabalho em entregas e pacotes, dicionário da EAP e relação com o cronograma e os custos. \\ \hline
+  03/12/2026 & 1.1 & Inclusão dos pacotes das mudanças aprovadas SM01 e SM02 (1.4.5, 1.4.6 e 1.5.7), dos requisitos RF20 e RF21 e do registro das mudanças (seção 7.1); ajuste do fora do escopo. \\ \hline
+  05/12/2026 & 1.2 & Inclusão do pacote 1.5.8 e do requisito RF22, da mudança aprovada SM03 (cancelamento pelo proprietário com o motivo enviado pelo WhatsApp); retirada desse item do fora do escopo; modelagem do banco em \texttt{docs/modelagem/} no critério de aceite da entrega 1.3. \\ \hline
+}
+
+\tableofcontents
+\newpage
+
+\titulodoc
+
+\section{Introdução}
+
+Este documento apresenta a Estrutura Analítica do Projeto (EAP) do sistema de agendamento de quadras de tênis (\textbf{Rali}). A EAP decompõe o trabalho necessário para desenvolver o sistema em entregas e pacotes de trabalho, e é a base do cronograma (Documento de Tempo), dos custos (Documento de Custos) e dos planos de riscos e de qualidade.
+
+\subsection{Objetivo}
+
+Definir o escopo do projeto em termos de entregas e pacotes de trabalho, de forma que todo o trabalho incluído seja planejado e que nada fora do escopo seja executado sem uma solicitação de mudança.
+
+\subsection{Visão Geral}
+
+O documento apresenta as premissas da decomposição, a EAP em diagrama, o dicionário dos pacotes de trabalho, a relação com o cronograma e os custos, o que está fora do escopo e o controle de mudanças no escopo.
+
+\section{Premissas da Decomposição}
+
+\begin{itemize}
+  \item A EAP é organizada por \emph{entregas} (e não por fases) e tem três níveis: o projeto (nível 1), as entregas (nível 2) e os pacotes de trabalho (nível 3).
+  \item O escopo do produto é o do Documento de Visão: requisitos funcionais RF01 a RF22 e requisitos não funcionais RNF01 a RNF08.
+  \item O escopo do projeto inclui os documentos exigidos pelo enunciado e a entrega consolidada em um arquivo \texttt{.zip} até 06/12/2026.
+  \item Cada pacote de trabalho tem um resultado verificável, que serve de base para o aceite descrito no Plano de Qualidade.
+  \item A numeração (1.1, 1.1.1, \ldots) segue o padrão da EAP e é usada nos demais documentos.
+\end{itemize}
+
+\section{Diagrama da EAP}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[raiz] (r) at (6.2,0) {1 \ Sistema de agendamento de quadras (Rali)};
+  \draw (r.south) -- (6.2,-0.6) -- (0,-0.6) -- (0,-8*1.85+0.2);
+  \linha{1}{1.1 Gerenciamento do projeto}{1.1.1 Visão e requisitos \quad 1.1.2 EAP \quad 1.1.3 Cronograma \quad 1.1.4 Plano de riscos \quad 1.1.5 Plano de qualidade \quad 1.1.6 Planilha de custos \quad 1.1.7 Acompanhamento e controle de mudanças \quad 1.1.8 Relatório consolidado e entrega}
+  \linha{2}{1.2 Protótipo e design}{1.2.1 Identidade visual \quad 1.2.2 Telas do cliente \quad 1.2.3 Telas do proprietário \quad 1.2.4 Protótipo navegável e documentação}
+  \linha{3}{1.3 Dados e regras de negócio}{1.3.1 Modelo de dados \quad 1.3.2 Regras de reserva \quad 1.3.3 Geração e consulta do código \quad 1.3.4 Regras de segurança do Firestore \quad 1.3.5 Projeto Firebase (Authentication, Firestore e Hosting)}
+  \linha{4}{1.4 Área do cliente}{1.4.1 Consulta de quadras e horários \quad 1.4.2 Reserva com validação e confirmação \quad 1.4.3 Consulta pelo código (ingresso) \quad 1.4.4 Cancelamento pelo código \quad 1.4.5 Ingresso com QR Code e envio pelo WhatsApp \quad 1.4.6 Layout para celular e computador}
+  \linha{5}{1.5 Área do proprietário}{1.5.1 Login e rota privada \quad 1.5.2 Gestão de quadras \quad 1.5.3 Bloqueio de horários \quad 1.5.4 Consulta e filtros de agendamentos \quad 1.5.5 Relatório de locações por período \quad 1.5.6 Resumo do dia \quad 1.5.7 Cadastro de proprietários e espaços \quad 1.5.8 Cancelamento com aviso pelo WhatsApp}
+  \linha{6}{1.6 Integração e publicação}{1.6.1 Navegação e rotas pública e privada \quad 1.6.2 Integração com o Firebase \quad 1.6.3 Publicação (Hosting) e integração contínua}
+  \linha{7}{1.7 Testes e qualidade}{1.7.1 Testes automatizados do aplicativo \quad 1.7.2 Testes das regras do Firestore \quad 1.7.3 Análise estática e formatação \quad 1.7.4 Testes de aceitação e em aparelhos reais}
+  \linha{8}{1.8 Correções e entrega final}{1.8.1 Correção de defeitos \quad 1.8.2 Versão final publicada \quad 1.8.3 Apresentação do protótipo funcional}
+\end{tikzpicture}
+\end{center}
+
+\section{Dicionário da EAP}
+
+Cada entrega do nível 2 é descrita abaixo. As horas e os responsáveis são os do Documento de Custos; a coluna \emph{Atividade} indica a atividade do cronograma (Documento de Tempo) que executa a entrega.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.0cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{4.6cm}|>{\raggedright\arraybackslash}p{1.1cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{1.0cm}|}
+  \hline
+  \textbf{Pac.} & \textbf{Entrega e pacotes} & \textbf{Critério de aceite} & \textbf{Ativ.} & \textbf{Resp.} & \textbf{Horas} \\ \hline
+  \endhead
+  1.1 & \textbf{Gerenciamento do projeto}: documentos de Visão, EAP, Tempo, Riscos, Qualidade e Custos; acompanhamento; relatório consolidado. & Documentos coerentes entre si (mesmos IDs e números), em PDF, na versão vigente; relatório consolidado com introdução, conclusão e link do repositório. & P1, P2, P9 & Ambos & 48 (P1 e P2) \\ \hline
+  1.2 & \textbf{Protótipo e design}: identidade \emph{Rali} (cores, tipografia, movimento), telas do cliente e do proprietário e protótipo navegável. & Telas das duas áreas e fluxo de reserva documentados em \texttt{docs/prototipo/}; tokens de design usados no código. & P3 & Samuell & 16 \\ \hline
+  1.3 & \textbf{Dados e regras de negócio}: modelo no Firestore, regras de reserva (1 hora, 2 por dia, 07h--22h, 7 dias), código da reserva de 80 bits, regras de segurança e projeto Firebase. & Nenhuma reserva duplicada para a mesma quadra, data e horário; terceiro agendamento no dia recusado; regras de segurança testadas no emulador; modelo de dados documentado em \texttt{docs/modelagem/}. & P4 & Gustavo & 20 \\ \hline
+  1.4 & \textbf{Área do cliente}: escolha do espaço, consulta de quadras e horários, reserva, ingresso com código e QR Code, envio pelo WhatsApp, consulta e cancelamento, com layout para celular e computador. & RF01, RF03 a RF09 e RF21 atendidos; cenários de teste 1 a 3 da Visão passam; telas sem quebra de layout nas larguras de celular, tablet e computador. & P5 & Samuell & 28 \\ \hline
+  1.5 & \textbf{Área do proprietário}: cadastro do proprietário e do espaço, login, quadras, bloqueios, agendamentos com filtros, relatório por período, resumo do dia, agenda e cancelamento de reservas com o motivo enviado pelo WhatsApp. & RF10 a RF20 e RF22 atendidos; telas administrativas inacessíveis sem login; cada proprietário só vê o próprio espaço; cenários de teste 4 e 5 passam. & P6 & Gustavo & 24 \\ \hline
+  1.6 & \textbf{Integração e publicação}: rotas, integração com o Firebase, hospedagem e integração contínua. & Aplicativo acessível na internet (Hosting), ligado ao projeto Firebase, com a integração contínua verde. & P7 & Ambos & 24 \\ \hline
+  1.7 & \textbf{Testes e qualidade}: testes automatizados, testes das regras, análise estática, formatação e testes de aceitação. & Metas do Plano de Qualidade atingidas (zero falhas e zero avisos; cobertura mínima definida). & P8 & Ambos & 32 \\ \hline
+  1.8 & \textbf{Correções e entrega final}: correção de defeitos, versão final publicada, apresentação do protótipo e arquivo \texttt{.zip}. & Defeitos críticos e maiores corrigidos; versão final publicada; entrega no Moodle até 06/12/2026. & P9 & Ambos & 16 \\ \hline
+  \caption{Dicionário das entregas da EAP}
+\end{longtable}
+
+A soma das horas é 208, igual ao total do Documento de Custos (R\$ 8.320,00 de pessoal, a R\$ 40,00 por hora). Os pacotes 1.4.5, 1.4.6 e 1.5.7 vieram das mudanças SM01 e SM02 (seção 7.1), que somaram 24 horas cobertas pela reserva de contingência de trabalho. O pacote 1.5.8 veio da mudança SM03, cujas 4 horas foram absorvidas pela folga da entrega 1.8. A linha de base continua com 208 horas.
+
+\section{Relação com os Requisitos}
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|l|X|}
+    \hline
+    \textbf{Entrega} & \textbf{Requisitos do Documento de Visão} \\ \hline
+    1.3 & RF05, RF06, RF07; RNF04, RNF05, RNF06, RNF07 \\ \hline
+    1.4 & RF01, RF03, RF04, RF08, RF09, RF21; RNF01, RNF02, RNF08 \\ \hline
+    1.5 & RF10 a RF20 e RF22; RNF03 \\ \hline
+    1.6 & RF02; RNF03 \\ \hline
+    1.2 & RNF01, RNF02, RNF08 (identidade e consistência visual) \\ \hline
+  \end{tabularx}
+  \caption{Entregas da EAP e requisitos que elas atendem}
+\end{table}
+
+A matriz completa, com o código e o teste de cada requisito, está em \texttt{docs/rastreabilidade.md} no repositório (\repositorio).
+
+\section{Fora do Escopo}
+
+Não fazem parte desta versão e só poderão ser incluídos por solicitação de mudança (Documento de Tempo, seção de controle de mudanças):
+\begin{itemize}
+  \item pagamento online e preço das quadras;
+  \item integração com aplicações externas (por exemplo, o LetzPlay);
+  \item notificações automáticas por mensagem ou e-mail (o WhatsApp é aberto pelo próprio usuário, e o único e-mail enviado é a confirmação da conta do proprietário);
+  \item aplicativo nativo para Android ou iOS (o sistema é web);
+  \item verificação do limite diário por servidor próprio (Cloud Functions), registrada como o risco R7.
+\end{itemize}
+
+\section{Controle de Mudanças no Escopo}
+
+Toda alteração no escopo deve passar pelo procedimento do Documento de Tempo: estimar o tempo e o custo (horas $\times$ \rs{40,00}), identificar os pacotes afetados nesta EAP, avaliar o impacto no prazo e na reserva de contingência e os novos riscos. A decisão e a nova versão da EAP são registradas no histórico de revisão.
+
+\subsection{Mudanças Aprovadas}
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|l|l|X|l|c|}
+    \hline
+    \textbf{ID} & \textbf{Data} & \textbf{Mudança} & \textbf{Pacotes} & \textbf{Horas} \\ \hline
+    SM01 & 02/11/2026 & Vários proprietários, cada um com o seu espaço; ingresso com QR Code; envio da confirmação pelo WhatsApp; reservas agrupadas por dia no painel & 1.3, 1.4, 1.5, 1.7 & 12 \\ \hline
+    SM02 & 03/12/2026 & Layout para computador e fluxo de reserva mais simples (grade de horários, formulário ao lado, cancelamento por botão com confirmação, agenda do proprietário em grade) & 1.2, 1.4, 1.5, 1.7 & 12 \\ \hline
+    SM03 & 05/12/2026 & Cancelamento de reservas pelo proprietário, com o motivo enviado ao cliente pelo WhatsApp & 1.5, 1.7 & 4 \\ \hline
+  \end{tabularx}
+  \caption{Mudanças de escopo aprovadas}
+\end{table}
+
+As três mudanças seguiram o procedimento do Documento de Tempo: o tempo foi estimado, os pacotes afetados foram identificados e os riscos foram avaliados (SM01 trouxe o risco R8). As 24 horas de SM01 e SM02 foram cobertas pela reserva de contingência, e as 4 horas de SM03, que chegou depois do consumo da reserva, pela folga da entrega 1.8 (Documentos de Tempo e de Custos). O prazo de entrega não mudou.
+
+\end{document}

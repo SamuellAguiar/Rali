@@ -1,0 +1,200 @@
+\newcommand{\docnome}{Documento de Riscos}
+\newcommand{\docversao}{1.3}
+\newcommand{\docdata}{05/12/2026}
+\input{base}
+
+\begin{document}
+
+\capa
+
+\historicorevisao{
+  20/10/2026 & 1.0 & Criação do documento: identificação, classificação, avaliação e respostas aos seis riscos iniciais. \\ \hline
+  31/10/2026 & 1.1 & Inclusão do risco R7 (limite de reservas por telefone); acompanhamento da situação dos riscos em 31/10/2026 (seção 7.1). \\ \hline
+  03/12/2026 & 1.2 & Inclusão do risco R8 (cadastro aberto de proprietários), vindo da mudança SM01; registro do consumo da reserva de contingência; situação dos riscos em 03/12/2026. \\ \hline
+  05/12/2026 & 1.3 & Registro da mudança SM03, absorvida pela folga das atividades; publicação da versão final; situação dos riscos em 05/12/2026. \\ \hline
+}
+
+\tableofcontents
+\newpage
+
+\titulodoc
+
+\section{Introdução}
+
+Este documento apresenta os riscos identificados para o projeto do sistema web de agendamento de quadras de tênis, desenvolvido em Flutter com integração ao Firebase. São consideradas as funcionalidades, o backend, o prazo, a comunicação com a coordenação, a disponibilidade da equipe e a infraestrutura utilizada.
+
+\subsection{Objetivo}
+
+Identificar e classificar sete riscos reais que podem afetar o projeto, avaliar sua probabilidade, seu impacto e seu grau e definir uma ação de mitigação e uma ação de contingência para cada risco.
+
+\subsection{Visão Geral}
+
+O documento apresenta o contexto do projeto, o registro dos riscos, os critérios de avaliação, a tabela de classificação e as respostas planejadas. As avaliações são estimativas iniciais da equipe e deverão ser revistas durante o desenvolvimento. Os riscos representam possibilidades; não indicam que os problemas já ocorreram.
+
+\section{Contexto do Projeto}
+
+\subsection{Escopo Considerado}
+
+O sistema deverá permitir a consulta de quadras e horários, o registro de reservas de uma hora, a consulta e o cancelamento por código e o acesso administrativo para gerenciamento de quadras, bloqueios de horários, acompanhamento de reservas e relatório de locações. Também deverá respeitar o limite de dois agendamentos por cliente por dia e impedir reservas ativas para a mesma quadra, data e horário.
+
+\subsection{Atividades e Cronograma}
+
+O planejamento contempla revisão dos requisitos, prototipação, estrutura de dados e regras principais, desenvolvimento das áreas do cliente e administrativa, integração, testes e finalização. Essas atividades são utilizadas como referência para relacionar os riscos às partes do trabalho que poderão ser afetadas.
+
+A janela total é de 30 dias de trabalho, composta por 27 dias de execução e três dias de reserva de contingência. O desenvolvimento das áreas do cliente e administrativa ocorre em paralelo, seguido pela integração e pelos testes. A equipe é composta por Samuell e Gustavo.
+
+\section{Identificação dos Riscos}
+
+Cada risco é apresentado como uma condição ou evento que pode ocorrer e afetar o desempenho, a qualidade, o escopo ou o prazo do projeto.
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|l|l|X|}
+    \hline
+    \textbf{ID} & \textbf{Área afetada} & \textbf{Risco e impacto} \\ \hline
+    R1 & Funcionalidades do app & Consultas de quadras e horários podem apresentar lentidão, dificultando a realização das reservas e prejudicando a experiência do cliente. \\ \hline
+    R2 & Backend/Firebase & Dificuldades na integração entre Flutter e Firebase podem impedir a gravação e a consulta das reservas, comprometendo funcionalidades essenciais do sistema. \\ \hline
+    R3 & Prazo & O sistema pode funcionar nos computadores dos integrantes, mas apresentar falhas de configuração no ambiente de hospedagem próximo da entrega, comprometendo sua disponibilização no prazo previsto. \\ \hline
+    R4 & Comunicação com a coordenação & Demora nas respostas ou interpretações diferentes sobre os requisitos e critérios de avaliação podem provocar implementação inadequada, retrabalho e atrasos. \\ \hline
+    R5 & Equipe/disponibilidade & Apenas um integrante pode entender a configuração do Firebase, fazendo o outro depender dele para corrigir erros ou continuar a integração e interrompendo o avanço quando esse integrante estiver indisponível. \\ \hline
+    R6 & Infraestrutura (APIs e servidores) & O volume de requisições pode ultrapassar os limites do serviço utilizado, provocando rejeição de chamadas e indisponibilidade na consulta ou no registro de reservas. \\ \hline
+    R7 & Regras de negócio & Como o cliente não tem conta e é identificado pelo telefone, o limite de dois agendamentos por dia é verificado no próprio aplicativo e nas regras do Firestore, sem servidor próprio. Quem usar vários telefones pode ultrapassar o limite e ocupar mais horários do que o previsto. \\ \hline
+    R8 & Cadastro de proprietários & Com a mudança SM01, qualquer pessoa pode criar uma conta de proprietário e um espaço. Espaços falsos ou criados por abuso podem confundir os clientes e consumir a cota do plano gratuito. \\ \hline
+  \end{tabularx}
+  \caption{Registro inicial dos riscos do projeto}
+\end{table}
+
+\section{Critérios de Classificação e Avaliação}
+
+\subsection{Classificação dos Riscos}
+
+A classificação considera a origem principal de cada risco, utilizando as seguintes categorias:
+\begin{itemize}
+  \item \textbf{Técnico:} dificuldades de implementação, integração, desempenho ou funcionamento do sistema.
+  \item \textbf{Cronograma:} condições que ameaçam o prazo e a sequência das entregas.
+  \item \textbf{Escopo:} indefinições ou mudanças nas funcionalidades e requisitos acordados.
+  \item \textbf{Equipe:} disponibilidade, distribuição de conhecimento e capacidade dos integrantes.
+  \item \textbf{Ferramentas:} limitações ou falhas dos serviços e recursos utilizados no desenvolvimento e na operação.
+  \item \textbf{Externo:} dependências de decisões, respostas ou condições fora do controle direto da equipe.
+\end{itemize}
+
+Um risco pode afetar mais de uma categoria. Para a tabela de avaliação, foi adotada apenas a classificação principal; não é necessário utilizar todas as categorias. R4 também pode afetar o escopo, enquanto R6 depende de um serviço externo e R7 decorre de uma premissa de escopo (cliente sem conta).
+
+\subsection{Escala de Probabilidade}
+
+\begin{itemize}
+  \item \textbf{Baixa (1):} ocorrência pouco provável nas condições previstas de uso e desenvolvimento.
+  \item \textbf{Média (2):} possibilidade plausível, exigindo acompanhamento durante o projeto.
+  \item \textbf{Alta (3):} ocorrência considerada provável nas condições avaliadas pela equipe.
+\end{itemize}
+
+Os valores são pontuações qualitativas, e não percentuais medidos de ocorrência.
+
+\subsection{Escala de Impacto}
+
+\begin{itemize}
+  \item \textbf{Baixo (1):} efeito limitado, com correção pontual e pouca interferência nas entregas.
+  \item \textbf{Médio (2):} prejuízo perceptível ao uso ou necessidade de retrabalho, sem impedir necessariamente o funcionamento principal.
+  \item \textbf{Alto (3):} comprometimento de uma funcionalidade essencial, da continuidade do trabalho ou da entrega no prazo.
+\end{itemize}
+
+\subsection{Cálculo do Grau de Risco}
+
+O grau é calculado multiplicando a pontuação da probabilidade pela pontuação do impacto:
+\[
+  \text{Grau de risco} = \text{Probabilidade} \times \text{Impacto}
+\]
+\begin{itemize}
+  \item Baixo: pontuação 1 ou 2.
+  \item Moderado: pontuação 3 ou 4.
+  \item Alto: pontuação 6.
+  \item Crítico: pontuação 9.
+\end{itemize}
+
+\section{Tabela de Classificação e Avaliação}
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|l|X|l|l|l|l|}
+    \hline
+    \textbf{ID} & \textbf{Risco} & \textbf{Classe} & \textbf{Probabilidade} & \textbf{Impacto} & \textbf{Grau} \\ \hline
+    R1 & Lentidão nas consultas & Técnico & Média (2) & Médio (2) & Moderado (4) \\ \hline
+    R2 & Falha na integração Flutter--Firebase & Técnico & Média (2) & Alto (3) & Alto (6) \\ \hline
+    R3 & Falhas na hospedagem próximo da entrega & Cronograma & Média (2) & Alto (3) & Alto (6) \\ \hline
+    R4 & Falhas na comunicação com a coordenação & Externo & Média (2) & Alto (3) & Alto (6) \\ \hline
+    R5 & Conhecimento concentrado em um integrante & Equipe & Média (2) & Alto (3) & Alto (6) \\ \hline
+    R6 & Limite de requisições excedido & Ferramentas & Baixa (1) & Alto (3) & Moderado (3) \\ \hline
+    R7 & Limite de reservas por dia contornado com vários telefones & Escopo & Média (2) & Baixo (1) & Baixo (2) \\ \hline
+    R8 & Espaços falsos pelo cadastro aberto & Escopo & Baixa (1) & Médio (2) & Baixo (2) \\ \hline
+  \end{tabularx}
+  \caption{Classificação e avaliação dos riscos}
+\end{table}
+
+\subsection{Justificativa das Avaliações}
+
+\begin{itemize}
+  \item \textbf{R1:} foi atribuída probabilidade média por ser uma dificuldade plausível nas consultas. O impacto é médio porque a lentidão prejudica a experiência, mas não implica necessariamente a impossibilidade de reservar.
+  \item \textbf{R2:} a integração pode exigir ajustes durante o desenvolvimento, justificando probabilidade média. O impacto é alto porque gravar e consultar reservas são funções essenciais.
+  \item \textbf{R3:} diferenças entre o ambiente local e o hospedado justificam probabilidade média. O impacto é alto por ameaçar diretamente a entrega do sistema acessível aos usuários.
+  \item \textbf{R4:} atrasos nas respostas ou divergências de interpretação são possibilidades que exigem acompanhamento. O impacto é alto porque podem gerar retrabalho em funcionalidades já implementadas.
+  \item \textbf{R5:} a divisão das tarefas em uma equipe de dois integrantes pode concentrar conhecimento técnico. O impacto é alto porque a indisponibilidade de quem domina a configuração pode bloquear a integração.
+  \item \textbf{R6:} a probabilidade foi considerada baixa para o uso limitado inicialmente esperado de um projeto acadêmico. O impacto é alto porque a rejeição de chamadas pode impedir consultas e reservas. Chamadas repetidas ou testes intensivos podem exigir revisão da probabilidade.
+  \item \textbf{R7:} sem conta nem login, o sistema não consegue saber se duas pessoas diferentes são a mesma, e o telefone pode ser trocado a cada reserva; por isso a probabilidade é média. O impacto é baixo porque a reserva continua única por quadra e horário e o proprietário vê o nome e o telefone de cada reserva; o efeito é de justiça no uso dos horários, e não de integridade dos dados.
+  \item \textbf{R8:} a probabilidade é baixa porque o espaço nasce sem aparecer para os clientes e só é publicado com o e-mail confirmado. O impacto é médio porque um espaço falso publicado confunde os clientes, mas não afeta as reservas dos outros espaços.
+\end{itemize}
+
+Os riscos R2, R3, R4 e R5 deverão receber atenção prioritária devido ao grau alto. R1 e R6 também deverão ser monitorados. R7 e R8 serão apenas acompanhados. Essas avaliações não substituem a observação do funcionamento e do andamento real do projeto.
+
+\section{Planejamento das Respostas aos Riscos}
+
+\subsection{Mitigação e Contingência}
+
+Mitigação é uma ação realizada antes da ocorrência para reduzir a probabilidade ou o impacto do risco. Contingência é a resposta acionada caso o risco aconteça.
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|l|X|X|}
+    \hline
+    \textbf{ID} & \textbf{Ação de mitigação} & \textbf{Ação de contingência} \\ \hline
+    R1 & Medir o tempo das consultas durante o desenvolvimento, otimizar a busca por quadra e data e evitar requisições repetidas. & Identificar a consulta responsável pela lentidão e simplificar seu carregamento, buscando apenas os horários da quadra e da data selecionadas. Priorizar essa correção antes de novos recursos. \\ \hline
+    R2 & Criar antecipadamente um protótipo que grave e consulte uma reserva, validar permissões e testar a integração a cada alteração relevante. & Concentrar a equipe na correção da operação que falhou, usando o protótipo como referência. Suspender temporariamente o fluxo afetado e informar a falha ao usuário, sem apresentar uma reserva como confirmada antes da gravação. \\ \hline
+    R3 & Publicar uma versão simples no início e testar regularmente os fluxos no ambiente hospedado, registrando sua configuração. & Restaurar a última versão funcional, corrigir a configuração e repetir os testes nesse ambiente. Acionar a reserva de contingência; se houver risco de ultrapassar o prazo, comunicar a coordenação e negociar a forma de entrega. \\ \hline
+    R4 & Enviar dúvidas objetivas por escrito, apresentar protótipos e registrar as decisões e os critérios de aceitação acordados. & Solicitar uma validação direcionada ao ponto divergente. Enquanto aguarda, continuar tarefas independentes; após a resposta, avaliar o retrabalho e negociar ajustes de escopo ou prazo, se necessários. \\ \hline
+    R5 & Configurar o Firebase em conjunto, documentar os passos e verificar se ambos conseguem executar uma gravação e uma consulta sem ajuda. & O integrante disponível assume a atividade seguindo a documentação e o protótipo. Reorganizar as tarefas para priorizar a integração e buscar apoio técnico caso o bloqueio persista. \\ \hline
+    R6 & Monitorar o consumo, conferir as cotas do serviço, reduzir chamadas desnecessárias e testar o tratamento dos erros de limite. & Interromper repetições excessivas, respeitar o intervalo indicado pelo serviço e informar a indisponibilidade temporária. Se o problema persistir, avaliar aumento de cota ou mudança de plano, considerando os custos. \\ \hline
+    R7 & Registrar o telefone como identificação do cliente nas premissas da Visão; mostrar ao proprietário o nome, o telefone e o código de cada reserva e permitir bloquear horários e desativar quadras. & Aceitar o risco no escopo atual. Se houver uso abusivo, o proprietário identifica os telefones pelo relatório e bloqueia os horários. Mover a verificação para uma Cloud Function só mediante solicitação de mudança, pois exige plano pago do Firebase (Documento de Custos) e novo tempo de desenvolvimento (Documento de Tempo). \\ \hline
+    R8 & O espaço nasce não publicado e só é publicado depois da confirmação do e-mail; as regras do Firestore limitam cada conta a um espaço e cada proprietário ao próprio espaço; App Check opcional contra automação. & Despublicar ou apagar o espaço no console do Firebase e bloquear a conta no Authentication. \\ \hline
+  \end{tabularx}
+  \caption{Ações de mitigação e contingência}
+\end{table}
+
+\section{Acompanhamento dos Riscos e Reserva de Contingência}
+
+A equipe deverá revisar os riscos durante o acompanhamento do cronograma, verificando se as ações de mitigação foram executadas, se surgiram novos riscos e se as estimativas de probabilidade e impacto permanecem adequadas. Quando houver uma ocorrência, deverão ser registrados o risco afetado, a ação acionada, o tempo utilizado e o efeito sobre as próximas atividades.
+
+Os três dias de contingência são uma \textbf{reserva compartilhada} entre os imprevistos do projeto; não correspondem a três dias para cada risco. Seu consumo deverá ser registrado e sua suficiência reavaliada sempre que uma contingência for acionada.
+
+Se uma ocorrência exigir mais tempo que o saldo disponível, a equipe deverá reavaliar prioridades e comunicar a coordenação para negociar os ajustes necessários, sem presumir uma extensão automática do prazo de 30 dias de trabalho.
+
+\subsection{Situação dos Riscos em 05/12/2026}
+
+A reserva de contingência de três dias foi consumida pelas mudanças aprovadas SM01 e SM02 (Documento de Tempo, seção 6.2). Novos imprevistos devem ser absorvidos pelas folgas das atividades ou negociados com a coordenação. A mudança SM03 (4 horas) foi absorvida dessa forma, pela folga de P9, e não trouxe risco novo.
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|l|l|X|}
+    \hline
+    \textbf{ID} & \textbf{Mitigação} & \textbf{Situação} \\ \hline
+    R1 & Pendente & O app consulta apenas as reservas e bloqueios do intervalo de datas exibido; a medição dos tempos de consulta ainda não foi registrada e deve ser feita na versão publicada. \\ \hline
+    R2 & Executada & A reserva é gravada em uma transação e só é confirmada ao usuário depois da gravação. Há 147 testes automatizados e 55 testes das regras do Firestore, que cobrem inclusive dois pedidos simultâneos para o mesmo horário. \\ \hline
+    R3 & Executada & Versões publicadas em \appurl{} em 31/10/2026, 05/11/2026 e 05/12/2026 (versão final, com o layout para computador e a mudança SM03), com os passos de configuração no \texttt{README}. Falta repetir os fluxos no celular, no ambiente hospedado. \\ \hline
+    R4 & Em andamento & As interpretações do enunciado e as mudanças aprovadas estão registradas como premissas na Visão v1.4 e na matriz de rastreabilidade. A validação direcionada com a coordenação ainda não foi registrada. \\ \hline
+    R5 & Parcial & Os passos do Firebase estão documentados no \texttt{README}. Falta registrar que o outro integrante executou uma gravação e uma consulta sem ajuda. \\ \hline
+    R6 & Em andamento & O projeto usa o plano gratuito e não usa Cloud Functions. O consumo deve ser conferido no console do Firebase durante os testes. \\ \hline
+    R7 & Executada & A limitação está nas premissas da Visão v1.4 e no \texttt{README}; o proprietário vê nome, telefone e código no relatório de locações. \\ \hline
+    R8 & Executada & Publicação só com e-mail confirmado e isolamento por espaço implementados e cobertos pelos testes das regras do Firestore. \\ \hline
+  \end{tabularx}
+  \caption{Situação da mitigação dos riscos em 05/12/2026}
+\end{table}
+
+\end{document}

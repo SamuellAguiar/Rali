@@ -1,0 +1,196 @@
+\newcommand{\docnome}{Documento de Visão}
+\newcommand{\docversao}{1.4}
+\newcommand{\docdata}{05/12/2026}
+\input{base}
+
+\newcommand{\historia}[4]{%
+  \subsubsection*{História de Usuário #1}
+  \begin{tabularx}{\textwidth}{|l|X|}
+    \hline
+    \textbf{COMO UM} & #2 \\ \hline
+    \textbf{EU QUERO} & #3 \\ \hline
+    \textbf{PARA} & #4 \\ \hline
+  \end{tabularx}
+}
+
+\newcommand{\cenario}[5]{%
+  \subsubsection*{Cenário de Teste #1}
+  \begin{tabularx}{\textwidth}{|l|X|}
+    \hline
+    \textbf{DADO} & #2 \\ \hline
+    \textbf{QUANDO} & #3 \\ \hline
+    \textbf{ENTÃO} & #4 \\ \hline
+    \textbf{E} & #5 \\ \hline
+  \end{tabularx}
+}
+
+\begin{document}
+
+\capa
+
+\historicorevisao{
+  12/10/2026 & 1.0 & Criação do documento: introdução, posicionamento, visão geral do produto e requisitos. \\ \hline
+  13/10/2026 & 1.1 & Inclusão das histórias de usuário e cenários de teste; revisão dos requisitos não funcionais. \\ \hline
+  31/10/2026 & 1.2 & Conferência com o sistema implementado e com o enunciado: registro das premissas adotadas (seção 3.2); Firebase nas restrições (seção 3.3); requisito, história e cenário do relatório de locações; ajuste do requisito de alteração de quadras, do cancelamento e do requisito de interface adaptável. \\ \hline
+  03/12/2026 & 1.3 & Registro das mudanças aprovadas SM01 e SM02 (Documento de Tempo, seção 6.2): premissas de vários espaços, ingresso com QR Code, envio da confirmação pelo WhatsApp e layout para computador; requisitos RF20 e RF21; histórias 6 e 7; RNF02 reescrito; formato do código e motivo do bloqueio ajustados ao sistema. \\ \hline
+  05/12/2026 & 1.4 & Registro da mudança aprovada SM03 (Documento de Tempo, seção 6.2): o proprietário cancela uma reserva informando o motivo, enviado ao cliente pelo WhatsApp; premissa do cancelamento ajustada; requisito RF22; história 8 e cenário de teste 5. \\ \hline
+}
+
+\tableofcontents
+\newpage
+
+\titulodoc
+
+\section{Introdução}
+
+Este documento apresenta uma visão geral do sistema de agendamento de quadras de tênis. Nele são apresentadas as principais necessidades do sistema, os usuários envolvidos, as funcionalidades esperadas, as premissas e as restrições do projeto.
+
+\subsection{Objetivo}
+
+Esse documento tem como objetivo definir as principais características e necessidades do projeto. Também identifica os usuários envolvidos, os problemas que deverão ser solucionados, as funcionalidades oferecidas e as principais restrições.
+
+\subsection{Visão Geral}
+
+Este documento está dividido em seções que apresentam o posicionamento do projeto, a visão geral do produto, suas premissas e restrições, além dos requisitos funcionais e não funcionais do sistema.
+
+\section{Posicionamento}
+
+\subsection{Oportunidade de Negócio}
+
+O sistema busca facilitar o processo de agendamento e gerenciamento de quadras de tênis. Através de uma aplicação web, os clientes poderão consultar horários disponíveis e realizar reservas de forma simples. Além disso, o proprietário poderá organizar as quadras e acompanhar os agendamentos realizados em um único sistema.
+
+\subsection{Declaração do Problema}
+
+\begin{tabularx}{\textwidth}{|l|X|}
+  \hline
+  O problema de & dificuldade no controle e organização dos agendamentos das quadras \\ \hline
+  afeta & os clientes e o proprietário do espaço \\ \hline
+  o impacto é o seguinte & dificuldade para consultar horários disponíveis, organizar reservas e evitar conflitos de agendamento \\ \hline
+  uma solução bem-sucedida seria & um sistema web que permita consultar horários, realizar reservas e gerenciar as quadras e os agendamentos \\ \hline
+\end{tabularx}
+
+\section{Visão Geral do Produto}
+
+\subsection{Perspectiva do Produto}
+
+O sistema será uma aplicação web independente para o agendamento de quadras de tênis, identificada como \textbf{Rali}. Os clientes poderão acessar uma área pública para consultar quadras e horários disponíveis e realizar seus agendamentos. O proprietário terá acesso a uma área administrativa, protegida por login, para gerenciar as quadras e consultar os agendamentos realizados.
+
+\subsection{Premissas}
+
+As premissas abaixo são do enunciado ou foram adotadas pelo grupo e implementadas no sistema. As decisões que o enunciado não define estão na segunda lista.
+
+\textbf{Definidas no enunciado:}
+\begin{itemize}
+  \item Cada agendamento terá duração de uma hora.
+  \item Cada cliente poderá realizar no máximo dois agendamentos por dia.
+  \item O cliente não precisará criar uma conta para realizar um agendamento.
+  \item O cliente deverá informar seu nome completo e telefone para realizar uma reserva.
+  \item O sistema terá apenas um tipo de usuário administrativo, representado pelo proprietário do espaço.
+  \item Cada agendamento possuirá um código único de identificação.
+  \item O cliente poderá consultar e cancelar um agendamento utilizando seu código de identificação.
+  \item O proprietário poderá bloquear horários em que uma quadra não estiver disponível para agendamento.
+\end{itemize}
+
+\textbf{Adotadas pelo grupo:}
+\begin{itemize}
+  \item Como não há conta nem login para o cliente, o cliente é identificado pelo \textbf{telefone} informado. O limite de dois agendamentos por dia vale por telefone e por data.
+  \item As quadras funcionam das 07h às 22h; o último horário que pode ser reservado começa às 21h.
+  \item As reservas podem ser feitas para até 7 dias à frente, contando o dia atual.
+  \item O código de identificação tem o formato \texttt{TN-XXXX-XXXX-XXXX-XXXX}: 16 caracteres sem letras ambíguas (80 bits), para que não possa ser adivinhado. Ele funciona como a senha do cliente para consultar e cancelar a reserva.
+  \item O cliente cancela a reserva pelo código. O proprietário também pode cancelar uma reserva ativa do seu espaço, informando o motivo: o sistema abre o WhatsApp com a mensagem pronta para o telefone do cliente, com o motivo e o link para escolher outro horário, e quem envia é o próprio proprietário (mudança SM03). Nos dois casos, o cancelamento devolve o horário e o contador diário do cliente.
+  \item Um bloqueio abrange de 1 a 3 horas seguidas de uma quadra, com um motivo opcional que só o proprietário vê, e não vale sobre um horário que já esteja reservado.
+  \item O relatório de locações do proprietário é a lista de reservas filtrada por um período livre (de/até), com totais, clientes identificados e cópia em planilha (CSV). Considera-se \emph{locação} uma reserva ativa; as canceladas são contadas à parte.
+  \item O proprietário pode alterar o nome e o piso de cada quadra e ativá-la ou desativá-la.
+  \item A interface é projetada primeiro para smartphones (\emph{mobile-first}) e tem um layout próprio para telas a partir de 900 pixels de largura: no computador, o cliente vê as quadras lado a lado com o formulário da reserva ao lado, e o proprietário usa um menu lateral e uma agenda em grade (mudança SM02).
+  \item Cada proprietário cria a própria conta e o seu espaço, e cada espaço tem um único proprietário. O espaço só aparece para os clientes depois que o proprietário confirma o e-mail e o publica. O cliente escolhe o espaço antes de reservar, e o limite de dois agendamentos por dia vale por espaço (mudança SM01).
+  \item Depois da reserva, o cliente recebe um ingresso com o código e um QR Code que abre o ingresso. A confirmação pode ser enviada pelo WhatsApp: o sistema abre o WhatsApp com a mensagem pronta e quem envia é o próprio usuário, sem servidor de mensagens (mudança SM01).
+  \item O único e-mail enviado pelo sistema é o de confirmação da conta do proprietário, feito pelo Firebase Authentication.
+\end{itemize}
+
+\subsection{Restrições}
+
+O projeto possui as seguintes restrições:
+
+\begin{itemize}
+  \item O sistema deverá ser desenvolvido como uma aplicação web utilizando Flutter.
+  \item O armazenamento dos dados, a autenticação do proprietário e a hospedagem utilizarão o Firebase (Authentication, Firestore e Hosting), no plano gratuito e sem Cloud Functions.
+  \item Cada agendamento deverá possuir duração de uma hora.
+  \item Um cliente poderá realizar no máximo dois agendamentos por dia.
+  \item O projeto deverá ser desenvolvido dentro do prazo definido para a disciplina, com entrega até 06/12/2026.
+\end{itemize}
+
+\subsection{Licença}
+
+O sistema será desenvolvido para fins acadêmicos. As bibliotecas e ferramentas utilizadas durante o desenvolvimento deverão respeitar suas respectivas licenças de uso. O código-fonte do projeto será disponibilizado no repositório definido pelo grupo: \repositorio.
+
+\section{Requisitos Funcionais}
+
+\begin{itemize}[itemsep=0.5em]
+  \item[RF01] O sistema deverá permitir que o cliente visualize as quadras disponíveis para agendamento.
+  \item[RF02] O sistema deverá ter uma rota pública para os usuários e outra rota privada para o administrador do sistema.
+  \item[RF03] O sistema deverá permitir que o cliente selecione uma data e consulte os horários disponíveis de cada quadra.
+  \item[RF04] O sistema deverá permitir que o cliente reserve uma quadra por um período de uma hora, informando nome completo e telefone.
+  \item[RF05] Antes de concluir uma reserva, o sistema deverá verificar se a quadra permanece disponível no horário selecionado.
+  \item[RF06] O sistema deverá impedir que um mesmo cliente realize mais de 2 agendamentos para o mesmo dia.
+  \item[RF07] Após a realização de uma reserva, o sistema deverá gerar um código único para identificá-la.
+  \item[RF08] O sistema deverá permitir que o usuário consulte informações sobre uma reserva utilizando seu código de agendamento.
+  \item[RF09] O sistema deverá permitir que o cliente cancele um agendamento utilizando seu código.
+  \item[RF10] O sistema deverá permitir que o proprietário realize login para acessar as funcionalidades administrativas.
+  \item[RF11] O sistema deverá permitir que o proprietário cadastre novas quadras para novos agendamentos.
+  \item[RF12] O sistema deverá permitir que o proprietário ative ou desative uma quadra para novos agendamentos.
+  \item[RF13] O sistema deverá permitir que o proprietário altere o nome e o piso de uma quadra cadastrada.
+  \item[RF14] O sistema deverá permitir que o proprietário bloqueie determinados horários de uma quadra.
+  \item[RF15] O sistema deverá permitir que o proprietário possa visualizar os agendamentos realizados.
+  \item[RF16] O sistema deverá permitir que o proprietário possa filtrar agendamentos por informações como período, quadra, cliente e status.
+  \item[RF17] O sistema deverá permitir que o proprietário possa consultar informações como cliente, telefone, quadra, data, horário, código e status de uma reserva.
+  \item[RF18] O sistema deverá permitir que o proprietário visualize um resumo administrativo contendo informações como quantidade de reservas no dia, próximas reservas e utilização das quadras.
+  \item[RF19] O sistema deverá permitir que o proprietário gere um relatório das locações realizadas em um período por ele informado, identificando os respectivos clientes.
+  \item[RF20] O sistema deverá permitir que um proprietário crie sua conta e o seu espaço, publique o espaço depois de confirmar o e-mail e administre somente as quadras, os bloqueios e as reservas do próprio espaço.
+  \item[RF21] Após a reserva, o sistema deverá apresentar ao cliente um ingresso com o código e um QR Code e permitir que a confirmação seja enviada pelo WhatsApp.
+  \item[RF22] O sistema deverá permitir que o proprietário cancele uma reserva ativa do seu espaço informando o motivo e envie esse motivo ao cliente pelo WhatsApp.
+\end{itemize}
+
+\subsection{Histórias de usuário}
+
+\historia{1}{cliente}{consultar as quadras e horários disponíveis}{escolher um horário e realizar uma reserva}
+
+\historia{2}{cliente}{realizar o agendamento de uma quadra}{reservar um horário disponível}
+
+\historia{3}{proprietário}{cadastrar e gerenciar as quadras}{controlar quais quadras estarão disponíveis para agendamento}
+
+\historia{4}{proprietário}{consultar os agendamentos realizados}{acompanhar as reservas das quadras}
+
+\historia{5}{proprietário}{gerar um relatório das locações de um período, com os clientes identificados}{acompanhar o uso das quadras e saber quem as utilizou}
+
+\historia{6}{proprietário}{criar a minha conta e o meu espaço}{oferecer as minhas quadras aos clientes sem depender de outra pessoa}
+
+\historia{7}{cliente}{receber o ingresso com o código e o QR Code e enviá-lo pelo WhatsApp}{guardar a reserva e consultá-la depois}
+
+\historia{8}{proprietário}{cancelar uma reserva e explicar o motivo ao cliente pelo WhatsApp}{liberar o horário quando a quadra não puder ser usada sem deixar o cliente sem resposta}
+
+\subsection{Cenários de Teste}
+
+\cenario{1}{que existe uma quadra disponível no horário escolhido}{o cliente informar seus dados e confirmar o agendamento}{o sistema deverá registrar a reserva}{gerar um código único para o agendamento}
+
+\cenario{2}{que uma quadra já possui um agendamento para determinado horário}{outro cliente tentar reservar a mesma quadra no mesmo horário}{o sistema deverá impedir o novo agendamento}{informar que o horário não está disponível}
+
+\cenario{3}{que o cliente já possui dois agendamentos no mesmo dia}{ele tentar realizar um terceiro agendamento}{o sistema deverá impedir a nova reserva}{informar que o limite diário de agendamentos foi atingido}
+
+\cenario{4}{que existem locações em datas diferentes}{o proprietário informar um período no relatório}{o sistema deverá apresentar somente as locações do período}{identificar o cliente de cada locação e permitir copiar o relatório para uma planilha}
+
+\cenario{5}{que existe uma reserva ativa no espaço do proprietário}{o proprietário cancelar a reserva informando o motivo}{o sistema deverá cancelar a reserva e liberar o horário e o limite diário do cliente}{abrir o WhatsApp na conversa com o telefone do cliente, com o motivo e o link para escolher outro horário}
+
+\section{Requisitos Não-Funcionais}
+
+\begin{itemize}[itemsep=0.5em]
+  \item[RNF01] A interface deverá ser simples e intuitiva, permitindo que um usuário consiga consultar e reservar uma quadra sem necessidade de treinamento prévio.
+  \item[RNF02] O sistema deverá apresentar interface responsiva, projetada primeiro para smartphones e com layout próprio para tablets e computadores, sem quebra de layout em nenhuma dessas larguras.
+  \item[RNF03] As funcionalidades administrativas deverão ser acessíveis somente por usuários devidamente autenticados.
+  \item[RNF04] Todos os dados recebidos pelo sistema deverão ser validados antes de serem processados ou armazenados.
+  \item[RNF05] O sistema deverá garantir que uma mesma quadra não possua dois agendamentos ativos para a mesma data e horário.
+  \item[RNF06] As informações referentes às quadras, horários, bloqueios e agendamentos deverão ser armazenadas mesmo após o encerramento da aplicação.
+  \item[RNF07] Uma reserva somente deverá ser considerada concluída após sua persistência bem-sucedida na base de dados.
+  \item[RNF08] As telas deverão manter consistência na utilização de componentes, tipografia, espaçamento, botões, formulários e mensagens apresentadas aos usuários.
+\end{itemize}
+
+\end{document}

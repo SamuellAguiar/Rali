@@ -1,0 +1,324 @@
+\newcommand{\docnome}{Documento de Tempo}
+\newcommand{\docversao}{1.4}
+\newcommand{\docdata}{05/12/2026}
+\input{base}
+
+\begin{document}
+
+\capa
+
+\historicorevisao{
+  13/10/2026 & 1.1 & Versão anterior do documento: planejamento do cronograma, atividades, caminho crítico e controle de mudanças. \\ \hline
+  31/10/2026 & 1.2 & Datas de referência para a entrega de 06/12/2026 (seção 1.3); relação das atividades com a EAP (seção 4.2); situação das atividades em 31/10/2026 (seção 7). \\ \hline
+  03/12/2026 & 1.3 & Registro das mudanças aprovadas SM01 e SM02 e do consumo da reserva de contingência (seção 6.2); situação das atividades em 03/12/2026 (seção 7). \\ \hline
+  05/12/2026 & 1.4 & Registro da mudança aprovada SM03, absorvida pela folga de P9 (seção 6.2); situação das atividades em 05/12/2026 (seção 7). \\ \hline
+}
+
+\tableofcontents
+\newpage
+
+\titulodoc
+
+\section{Introdução}
+
+O gerenciamento do tempo tem como objetivo organizar as atividades do projeto, definir suas durações e dependências e acompanhar o andamento do desenvolvimento. Como o projeto possui prazo definido para a disciplina, o cronograma será mantido simples e atualizado durante o desenvolvimento.
+
+\subsection{Objetivo}
+
+Definir as atividades, durações, dependências, responsáveis e procedimentos de acompanhamento necessários para concluir o sistema de agendamento de quadras de tênis em uma janela total de 30 dias de trabalho. O escopo e os requisitos do sistema estão descritos no Documento de Visão, e a decomposição do trabalho está na Estrutura Analítica do Projeto (EAP).
+
+\subsection{Visão Geral}
+
+Este documento apresenta o planejamento do cronograma, o detalhamento das atividades, a estimativa de recursos, o caminho crítico, os procedimentos de controle e gerenciamento de mudanças e a situação das atividades.
+
+Os períodos são apresentados de forma relativa, do Dia 1 ao Dia 30. Para manter a unidade utilizada no planejamento original, cada dia corresponde a um dia de trabalho previsto pela equipe. Fins de semana e feriados somente serão contados se houver trabalho programado nesses dias.
+
+\subsection{Datas de Referência}
+
+A entrega do trabalho é até \textbf{06/12/2026}, via Moodle. Como o cronograma é relativo, a tabela abaixo mostra a última data em que o Dia 1 poderia ocorrer para que o Dia 30 caia, no máximo, em 06/12/2026, conforme a forma de contar os dias de trabalho.
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|X|c|c|}
+    \hline
+    \textbf{Forma de contar os dias} & \textbf{Dia 1 (no máximo)} & \textbf{Dia 30} \\ \hline
+    Todos os dias, inclusive fins de semana e feriados & 07/11/2026 & 06/12/2026 \\ \hline
+    Somente de segunda a sexta & 26/10/2026 & 04/12/2026 \\ \hline
+    De segunda a sexta, sem os feriados de 02/11, 15/11 e 20/11 & 22/10/2026 & 04/12/2026 \\ \hline
+  \end{tabularx}
+  \caption{Data limite de início do Dia 1 para entregar até 06/12/2026}
+\end{table}
+
+A equipe deverá registrar no acompanhamento qual contagem está utilizando e comparar o saldo de dias com a data correspondente. As datas servem de referência de prazo: o plano continua em dias de trabalho, e a reserva de contingência (dias 28 a 30) é a margem para absorver atrasos antes da data de entrega.
+
+\section{Planejamento Estratégico do Cronograma}
+
+Para o projeto será utilizada uma abordagem simples e parcialmente adaptativa. As principais etapas e prazos serão definidos antecipadamente, mas pequenos ajustes poderão ser realizados durante o desenvolvimento caso ocorram atrasos, problemas técnicos ou necessidade de correções.
+
+As atividades serão estimadas em dias de trabalho. A linha de base prevê 27 dias de execução e três dias de reserva de contingência, totalizando 30 dias de trabalho. Como o projeto é acadêmico, as estimativas considerarão também a disponibilidade dos integrantes para as demais disciplinas.
+
+O GanttProject será utilizado para organizar o cronograma e acompanhar as dependências entre as atividades. O andamento das tarefas também poderá ser acompanhado através do repositório do projeto.
+
+O cronograma será revisado periodicamente pela equipe. Caso uma atividade apresente atraso significativo, as atividades seguintes serão reavaliadas antes que o atraso afete a entrega final.
+
+Será considerada aceitável uma variação de aproximadamente um dia nas estimativas das atividades menores. Para atividades maiores, o progresso será acompanhado durante sua execução para identificar possíveis atrasos com antecedência.
+
+\section{Detalhamento e Sequenciamento Lógico das Atividades}
+
+Para exemplificar o detalhamento das atividades foi escolhida a funcionalidade de agendamento de uma quadra, por ser uma das principais funcionalidades do sistema.
+
+Este detalhamento representa um exemplo de decomposição do trabalho já previsto nas etapas do cronograma principal; suas durações não devem ser somadas novamente ao prazo total do projeto.
+
+A funcionalidade foi dividida nas seguintes atividades:
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|l|X|c|c|}
+    \hline
+    \textbf{ID} & \textbf{Atividade} & \textbf{Duração} & \textbf{Predecessora} \\ \hline
+    A1 & Revisar os requisitos do agendamento & 1 dia & - \\ \hline
+    A2 & Definir os dados necessários para uma reserva & 1 dia & A1 \\ \hline
+    A3 & Criar a interface para consulta de quadras e horários & 2 dias & A1 \\ \hline
+    A4 & Implementar as regras de disponibilidade e limite de agendamentos & 3 dias & A2 \\ \hline
+    A5 & Implementar o registro da reserva e geração do código de identificação & 2 dias & A4 \\ \hline
+    A6 & Integrar a interface com as funcionalidades do agendamento & 2 dias & A3 e A5 \\ \hline
+    A7 & Testar agendamento, conflitos de horário e limite diário & 2 dias & A6 \\ \hline
+    A8 & Corrigir os problemas encontrados nos testes & 1 dia & A7 \\ \hline
+  \end{tabularx}
+  \caption{Atividades da funcionalidade de agendamento}
+\end{table}
+
+\subsection{Diagrama de Rede}
+
+A sequência das atividades pode ser representada pelo seguinte diagrama:
+
+\begin{center}
+\begin{tikzpicture}[
+    ativ/.style={draw, rounded corners=2pt, minimum width=2.6cm, minimum height=0.9cm, align=center, font=\small},
+    seta/.style={-{Stealth[length=2mm]}, thick}]
+  \node[ativ] (a1) {\textbf{A1}\\Requisitos};
+  \node[ativ, below left=0.7cm and 0.3cm of a1] (a2) {\textbf{A2}\\Dados};
+  \node[ativ, below right=0.7cm and 0.3cm of a1] (a3) {\textbf{A3}\\Interface};
+  \node[ativ, below=0.7cm of a2] (a4) {\textbf{A4}\\Regras};
+  \node[ativ, below=0.7cm of a4] (a5) {\textbf{A5}\\Reserva};
+  \node[ativ] (a6) at ($(a5)!0.5!(a3)+(0,-1.6cm)$) {\textbf{A6}\\Integração};
+  \node[ativ, below=0.7cm of a6] (a7) {\textbf{A7}\\Testes};
+  \node[ativ, below=0.7cm of a7] (a8) {\textbf{A8}\\Correções};
+  \draw[seta] (a1) -- (a2);
+  \draw[seta] (a1) -- (a3);
+  \draw[seta] (a2) -- (a4);
+  \draw[seta] (a4) -- (a5);
+  \draw[seta] (a5) -- (a6);
+  \draw[seta] (a3) -- (a6);
+  \draw[seta] (a6) -- (a7);
+  \draw[seta] (a7) -- (a8);
+\end{tikzpicture}
+\end{center}
+
+Após a revisão dos requisitos, algumas atividades podem ocorrer em paralelo. Por exemplo, a criação da interface pode começar enquanto são definidas e implementadas as regras de negócio do agendamento.
+
+Não foram definidas esperas obrigatórias entre as atividades, pois o projeto não depende inicialmente de serviços externos que exijam períodos de espera.
+
+\section{Estimativa de Recursos e Duração}
+
+Os principais recursos humanos do projeto são os integrantes do grupo. Também serão utilizados os computadores pessoais dos integrantes e as ferramentas necessárias para desenvolvimento em Flutter, controle de versão e gerenciamento do cronograma.
+
+As estimativas foram realizadas considerando o tamanho do projeto, a complexidade das funcionalidades e o fato de que os integrantes também possuem outras atividades acadêmicas.
+
+O cronograma principal foi dividido da seguinte forma:
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|l|X|c|}
+    \hline
+    \textbf{ID} & \textbf{Atividade} & \textbf{Duração} \\ \hline
+    P1 & Planejamento inicial do projeto & 3 dias \\ \hline
+    P2 & Revisão e detalhamento dos requisitos & 3 dias \\ \hline
+    P3 & Criação do protótipo das principais telas & 4 dias \\ \hline
+    P4 & Estrutura de dados e implementação das regras principais & 5 dias \\ \hline
+    P5 & Desenvolvimento da área do cliente & 7 dias \\ \hline
+    P6 & Desenvolvimento da área administrativa & 6 dias \\ \hline
+    P7 & Integração das funcionalidades & 3 dias \\ \hline
+    P8 & Testes do sistema & 4 dias \\ \hline
+    P9 & Correções e preparação da versão final & 2 dias \\ \hline
+  \end{tabularx}
+  \caption{Estimativa inicial das atividades do projeto}
+\end{table}
+
+\subsection{Reserva de Contingência}
+
+Dentro da janela total de 30 dias de trabalho, serão reservados os dias 28 a 30 para possíveis imprevistos. Os 27 primeiros dias correspondem à execução planejada das atividades. A reserva está incluída no prazo total e não deverá ser acrescentada novamente ao cronograma.
+
+Essa reserva poderá ser utilizada em situações como:
+\begin{itemize}
+  \item erros encontrados durante os testes;
+  \item dificuldades na integração entre as partes do sistema;
+  \item problemas no ambiente de desenvolvimento;
+  \item necessidade de ajustes em funcionalidades já implementadas.
+\end{itemize}
+
+A reserva não representa uma nova atividade do sistema. Ela será utilizada apenas caso seja necessário corrigir algum atraso ou problema durante o desenvolvimento.
+
+\subsection{Relação com a EAP}
+
+As atividades P1 a P9 agrupam os pacotes de trabalho da EAP. As durações e os responsáveis são os mesmos usados no Documento de Custos.
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|l|X|}
+    \hline
+    \textbf{Atividade} & \textbf{Pacotes da EAP} \\ \hline
+    P1 & 1.1.2 a 1.1.7 (EAP, cronograma, riscos, qualidade, custos e controle) \\ \hline
+    P2 & 1.1.1 (Visão e requisitos) \\ \hline
+    P3 & 1.2 (Protótipo e design) \\ \hline
+    P4 & 1.3 (Dados e regras de negócio) \\ \hline
+    P5 & 1.4 (Área do cliente) \\ \hline
+    P6 & 1.5 (Área do proprietário) \\ \hline
+    P7 & 1.6 (Integração e publicação) \\ \hline
+    P8 & 1.7 (Testes e qualidade) \\ \hline
+    P9 & 1.8 (Correções e entrega final) e 1.1.8 (relatório consolidado) \\ \hline
+  \end{tabularx}
+  \caption{Atividades do cronograma e pacotes da EAP}
+\end{table}
+
+\section{Desenvolvimento do Cronograma e Caminho Crítico}
+
+As atividades foram organizadas considerando suas dependências e a possibilidade de realizar parte do desenvolvimento em paralelo.
+
+As atividades P3 e P4 poderão ocorrer em paralelo após a finalização dos requisitos. Da mesma forma, o desenvolvimento da área do cliente e da área administrativa poderá ser dividido entre os integrantes.
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|l|X|c|c|l|}
+    \hline
+    \textbf{ID} & \textbf{Atividade} & \textbf{Dias} & \textbf{Predecessora} & \textbf{Responsável} \\ \hline
+    P1 & Planejamento inicial & 3 & - & Ambos \\ \hline
+    P2 & Revisão dos requisitos & 3 & P1 & Ambos \\ \hline
+    P3 & Protótipo das telas & 4 & P2 & Samuell \\ \hline
+    P4 & Estrutura de dados e regras principais & 5 & P2 & Gustavo \\ \hline
+    P5 & Desenvolvimento da área do cliente & 7 & P3 e P4 & Samuell \\ \hline
+    P6 & Desenvolvimento da área administrativa & 6 & P3 e P4 & Gustavo \\ \hline
+    P7 & Integração do sistema & 3 & P5 e P6 & Ambos \\ \hline
+    P8 & Testes & 4 & P7 & Ambos \\ \hline
+    P9 & Correções e finalização & 2 & P8 & Ambos \\ \hline
+  \end{tabularx}
+  \caption{Cronograma simplificado do projeto}
+\end{table}
+
+Considerando as durações e dependências, o caminho crítico inicialmente identificado é:
+\begin{center}
+  P1 $\rightarrow$ P2 $\rightarrow$ P4 $\rightarrow$ P5 $\rightarrow$ P7 $\rightarrow$ P8 $\rightarrow$ P9
+\end{center}
+
+A duração desse caminho é:
+\[
+  3 + 3 + 5 + 7 + 3 + 4 + 2 = 27 \text{ dias de trabalho}
+\]
+
+Portanto, sem considerar a reserva de contingência, o projeto possui duração planejada de 27 dias de trabalho. Com os três dias reservados para possíveis imprevistos, a equipe considera uma janela total de 30 dias de trabalho.
+
+As atividades presentes no caminho crítico precisam de atenção especial, pois um atraso nelas poderá provocar atraso na entrega final do projeto.
+
+\subsection{Distribuição das Atividades nos 30 Dias}
+
+As atividades com predecessoras começam no primeiro dia de trabalho após a conclusão de todas elas. Os intervalos abaixo incluem o dia inicial e o dia final.
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|l|X|c|l|}
+    \hline
+    \textbf{ID} & \textbf{Atividade} & \textbf{Período} & \textbf{Responsável} \\ \hline
+    P1 & Planejamento inicial & Dias 1 a 3 & Ambos \\ \hline
+    P2 & Revisão dos requisitos & Dias 4 a 6 & Ambos \\ \hline
+    P3 & Protótipo das telas & Dias 7 a 10 & Samuell \\ \hline
+    P4 & Estrutura de dados e regras principais & Dias 7 a 11 & Gustavo \\ \hline
+    P5 & Desenvolvimento da área do cliente & Dias 12 a 18 & Samuell \\ \hline
+    P6 & Desenvolvimento da área administrativa & Dias 12 a 17 & Gustavo \\ \hline
+    P7 & Integração do sistema & Dias 19 a 21 & Ambos \\ \hline
+    P8 & Testes do sistema & Dias 22 a 25 & Ambos \\ \hline
+    P9 & Correções e preparação da versão final & Dias 26 a 27 & Ambos \\ \hline
+    -- & Reserva de contingência & Dias 28 a 30 & Ambos \\ \hline
+  \end{tabularx}
+  \caption{Distribuição das atividades nos 30 dias de trabalho}
+\end{table}
+
+A soma das durações individuais de P1 a P9 é de 37 dias de atividades. Como P3 e P4, assim como P5 e P6, ocorrem em paralelo com responsáveis distintos, a duração da execução do projeto é de 27 dias de trabalho. P3 e P6 possuem um dia de folga em relação às respectivas atividades paralelas do caminho crítico.
+
+\textbf{Prazo total: 27 dias de execução + 3 dias de contingência = 30 dias de trabalho.}
+
+Se a reserva não for necessária, a versão final estará preparada no Dia 27, mantendo o Dia 30 como limite de entrega. A equipe deverá registrar qualquer consumo da reserva e acompanhar o saldo disponível, sem ultrapassar o prazo total.
+
+\section{Controle do Cronograma e Gerenciamento de Mudanças}
+
+O cronograma será acompanhado durante todo o desenvolvimento. A equipe deverá comparar periodicamente o que foi planejado com o que já foi concluído. Cada atividade poderá possuir um dos seguintes estados:
+\begin{itemize}
+  \item não iniciada;
+  \item em andamento;
+  \item concluída;
+  \item atrasada.
+\end{itemize}
+
+Caso uma atividade do caminho crítico apresente atraso superior a um dia, a equipe deverá avaliar o impacto nas próximas atividades e, se necessário, reorganizar o cronograma, utilizando a reserva de contingência disponível e preservando o limite de 30 dias de trabalho.
+
+Pequenas correções que não alterem o escopo poderão ser realizadas diretamente pela equipe. Já novas funcionalidades deverão ser avaliadas antes de serem incluídas no projeto. Para cada solicitação de mudança deverão ser considerados:
+\begin{itemize}
+  \item o tempo necessário para implementação;
+  \item as atividades que serão afetadas;
+  \item o impacto no prazo final;
+  \item os novos riscos que poderão surgir;
+  \item a importância da funcionalidade para o objetivo principal do sistema.
+\end{itemize}
+
+\subsection{Exemplo de Solicitação de Mudança}
+
+Caso seja solicitada durante o projeto uma integração com uma aplicação externa, como o LetzPlay, essa funcionalidade não deverá ser adicionada automaticamente.
+
+Primeiramente, a equipe deverá estimar o tempo necessário para desenvolver, integrar e testar a nova funcionalidade.
+
+Como essa integração não pertence ao escopo inicial do sistema e o prazo do projeto é limitado, a decisão preferencial seria manter a funcionalidade para uma versão futura caso sua inclusão coloque em risco as funcionalidades principais ou a data de entrega.
+
+Somente se houver tempo suficiente e baixo impacto no cronograma a equipe deverá considerar sua inclusão na versão atual.
+
+\subsection{Mudanças Aprovadas e Consumo da Reserva}
+
+Três solicitações de mudança foram avaliadas com o procedimento acima e aprovadas, por terem baixo impacto no prazo e reforçarem o objetivo principal do sistema.
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|l|l|X|X|}
+    \hline
+    \textbf{ID} & \textbf{Data} & \textbf{Mudança} & \textbf{Tempo e impacto} \\ \hline
+    SM01 & 02/11/2026 & Vários proprietários, cada um com o seu espaço; ingresso com QR Code e envio pelo WhatsApp; reservas agrupadas por dia & 12 horas (1,5 dia de trabalho da equipe); afeta P4 a P8; novo risco R8 \\ \hline
+    SM02 & 03/12/2026 & Layout para computador e fluxo de reserva mais simples & 12 horas (1,5 dia de trabalho da equipe); afeta P3, P5, P6 e P8 \\ \hline
+    SM03 & 05/12/2026 & Cancelamento de reservas pelo proprietário, com o motivo enviado ao cliente pelo WhatsApp & 4 horas (0,5 dia de trabalho da equipe); afeta P6 e P8; sem novo risco; absorvida pela folga de P9 \\ \hline
+  \end{tabularx}
+  \caption{Mudanças aprovadas e tempo consumido}
+\end{table}
+
+As duas mudanças somam 24 horas, o equivalente aos três dias da reserva de contingência (dias 28 a 30, com os dois integrantes). A reserva foi consumida integralmente e a janela de 30 dias de trabalho, com entrega até 06/12/2026, se mantém. Novos imprevistos terão de ser absorvidos pela folga das atividades ou negociados com a coordenação.
+
+A mudança SM03 chegou depois do consumo da reserva. Como previsto acima, suas 4 horas foram absorvidas pela folga de P9 (Correções e versão final), sem alterar a janela de 30 dias de trabalho nem a data de entrega.
+
+\section{Situação das Atividades em 05/12/2026}
+
+A tabela mostra o que existe no repositório do projeto (\repositorio) em 05/12/2026. Ela registra a situação, e não altera a linha de base do cronograma.
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|l|X|l|X|}
+    \hline
+    \textbf{ID} & \textbf{Atividade} & \textbf{Situação} & \textbf{Evidência} \\ \hline
+    P1 & Planejamento inicial & Concluída & Documentos de Visão, Tempo, Riscos, Custos, EAP e Qualidade \\ \hline
+    P2 & Revisão dos requisitos & Concluída & Visão v1.4 e matriz de rastreabilidade (\texttt{docs/rastreabilidade.md}) \\ \hline
+    P3 & Protótipo das telas & Concluída & Protótipo navegável no Figma (17 telas), com o link e as imagens em \texttt{docs/prototipo/} \\ \hline
+    P4 & Estrutura de dados e regras & Concluída & Regras de reserva, modelo no Firestore (documentado em \texttt{docs/modelagem/}) e \texttt{firestore.rules} \\ \hline
+    P5 & Área do cliente & Concluída & Escolha do espaço, grade de horários, reserva, ingresso com QR Code, WhatsApp, consulta e cancelamento, para celular e computador \\ \hline
+    P6 & Área administrativa & Concluída & Cadastro do proprietário e do espaço, login, quadras, bloqueios, reservas, relatório, agenda e cancelamento com aviso pelo WhatsApp (SM03) \\ \hline
+    P7 & Integração & Concluída & Aplicação ligada ao Firebase (\texttt{rali-4d19d}) e publicada em \appurl; versão final publicada em 05/12/2026 \\ \hline
+    P8 & Testes do sistema & Em andamento & 147 testes automatizados e 55 testes das regras passam, com 93,7\% de cobertura; layout verificado nas larguras de celular, tablet e computador; faltam os testes manuais em aparelho real \\ \hline
+    P9 & Correções e versão final & Em andamento & Documentos conferidos com o sistema e versão final publicada em 05/12/2026; faltam o teste de fumaça no celular e a entrega do \texttt{.zip} \\ \hline
+  \end{tabularx}
+  \caption{Situação das atividades em 05/12/2026}
+\end{table}
+
+\end{document}

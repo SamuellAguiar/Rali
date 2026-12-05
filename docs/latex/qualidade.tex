@@ -1,0 +1,191 @@
+\newcommand{\docnome}{Plano de Gerenciamento da Qualidade}
+\newcommand{\docversao}{1.2}
+\newcommand{\docdata}{05/12/2026}
+\input{base}
+
+\begin{document}
+
+\capa
+
+\historicorevisao{
+  31/10/2026 & 1.0 & Criação do documento: política, critérios e métricas, atividades de garantia e controle, tratamento de defeitos, critérios de aceite e resultados da primeira medição. \\ \hline
+  03/12/2026 & 1.1 & Requisitos RF20 e RF21 nas metas; segunda medição das métricas (seções 4 e 11); risco R8 na relação com os riscos. \\ \hline
+  05/12/2026 & 1.2 & Requisito RF22 e cenário de teste 5 (mudança SM03) nas metas; terceira medição (seções 4 e 12), depois da publicação da versão final. \\ \hline
+}
+
+\tableofcontents
+\newpage
+
+\titulodoc
+
+\section{Introdução}
+
+Este documento define como a qualidade do projeto e do sistema de agendamento de quadras de tênis (\textbf{Rali}) será planejada, garantida e controlada, seguindo as áreas de planejar, gerenciar e controlar a qualidade do Guia PMBOK. Os critérios consideram o escopo (Documento de Visão e EAP), o cronograma (Documento de Tempo), os custos (Documento de Custos) e os riscos (Documento de Riscos).
+
+\subsection{Objetivo}
+
+Definir critérios e métricas para avaliar a qualidade do \emph{produto} (o sistema) e do \emph{projeto} (prazo, custo, riscos e documentação), as atividades que previnem defeitos, as verificações que os detectam e o que é necessário para aceitar uma entrega.
+
+\subsection{Visão Geral}
+
+O documento apresenta a política da qualidade, os papéis, a tabela de critérios e métricas, as atividades de garantia e de controle, o tratamento de defeitos, os critérios de aceite, a relação com os demais planos e os resultados da primeira medição, feita em 31/10/2026.
+
+\section{Política e Escopo da Qualidade}
+
+\textbf{Política:} entregar um sistema que cumpra os requisitos do Documento de Visão, sem permitir reservas duplicadas nem além do limite diário, simples de usar e verificável por testes automatizados, e entregar documentos coerentes entre si e com o sistema.
+
+\begin{itemize}
+  \item \textbf{Qualidade do produto:} funcionalidade, integridade dos dados, segurança de acesso, usabilidade, desempenho e consistência visual.
+  \item \textbf{Qualidade do projeto:} cumprimento do prazo e dos custos, tratamento dos riscos e coerência da documentação.
+\end{itemize}
+
+Os requisitos de referência são RF01 a RF22 e RNF01 a RNF08 do Documento de Visão (v1.4).
+
+\section{Papéis e Responsabilidades}
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|l|X|}
+    \hline
+    \textbf{Papel} & \textbf{Responsabilidade} \\ \hline
+    Samuell & Qualidade da área do cliente (P5) e do protótipo (P3); revisão das alterações de Gustavo antes da integração. \\ \hline
+    Gustavo & Qualidade dos dados, regras e área administrativa (P4 e P6); revisão das alterações de Samuell antes da integração. \\ \hline
+    Ambos & Integração, testes do sistema, correções e entrega (P7 a P9); medição das métricas deste plano ao fim de P7 e de P8; registro dos defeitos. \\ \hline
+    Proprietário (parte interessada) & Valida, na apresentação, o fluxo de gestão das quadras e o relatório de locações. \\ \hline
+    Coordenação (parte interessada) & Valida a interpretação do enunciado e os critérios de avaliação (risco R4). \\ \hline
+  \end{tabularx}
+  \caption{Papéis e responsabilidades pela qualidade}
+\end{table}
+
+\section{Critérios e Métricas}
+
+As metas valem para a versão que será entregue. A coluna \emph{Medição em 05/12/2026} mostra o resultado da terceira verificação (as anteriores estão nas seções 10 e 11), e \emph{a medir} indica uma medição que depende de um teste ainda não feito.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.9cm}|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{3.7cm}|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{3.3cm}|}
+  \hline
+  \textbf{ID} & \textbf{Critério} & \textbf{Métrica e como medir} & \textbf{Meta} & \textbf{Medição em 05/12/2026} \\ \hline
+  \endhead
+  \multicolumn{5}{|l|}{\textbf{Produto}} \\ \hline
+  Q1 & Funcionalidade & Requisitos funcionais atendidos, conforme a matriz de rastreabilidade & 22 de 22 (100\%) & 22 de 22 \\ \hline
+  Q2 & Cenários de aceite & Cenários de teste da Visão que passam em teste automatizado & 5 de 5 & 5 de 5 \\ \hline
+  Q3 & Integridade das reservas & Reservas duplicadas ou acima do limite de 2 por dia, nos testes de concorrência das regras do Firestore & 0 & 0 (55 testes das regras passam) \\ \hline
+  Q4 & Testes automatizados & Testes do aplicativo que passam (\texttt{flutter test}) & 100\% & 147 de 147 \\ \hline
+  Q5 & Cobertura de testes & Linhas cobertas (\texttt{flutter test --coverage}), no total e em \texttt{domain}, \texttt{data} e \texttt{presentation} & $\geq$ 80\% em cada & 93,7\% total (domínio 87,6\%; dados 98,1\%; telas 94,4\%) \\ \hline
+  Q6 & Análise estática & Avisos de \texttt{flutter analyze} & 0 & 0 \\ \hline
+  Q7 & Formatação e compilação & \texttt{dart format} sem alterações; \texttt{flutter build web --release} sem erro & Ambos verdes & Verdes \\ \hline
+  Q8 & Segurança de acesso & Telas administrativas inacessíveis sem login, e escrita só para o proprietário, nos testes das regras & 100\% dos testes & Atende \\ \hline
+  Q9 & Usabilidade & Passos até concluir uma reserva; tempo para um usuário novo reservar, com pelo menos 3 pessoas & $\leq$ 4 passos; $\leq$ 2 min & 3 passos no computador (horário, dados, ingresso) e 4 no celular (horário, continuar, dados, ingresso); tempo a medir \\ \hline
+  Q10 & Desempenho & Tempo para mostrar os horários de uma data na versão publicada, em conexão comum (risco R1) & $\leq$ 2 s & A medir \\ \hline
+  Q11 & Acessibilidade e responsividade & Uso nas larguras de smartphone, tablet e computador; contraste do texto e alvos de toque & Sem quebra de layout; contraste $\geq$ 4,5:1 & Sem quebra nas larguras de 390, 820 e 1440 pixels (testes automatizados); aparelho real a fazer \\ \hline
+  Q12 & Disponibilidade da versão publicada & Teste de fumaça (consultar, reservar e cancelar) após cada publicação & 100\% passam & Versão final publicada em 05/12/2026; o site abre e lê o banco real; falta o teste de fumaça completo no celular \\ \hline
+  \multicolumn{5}{|l|}{\textbf{Projeto}} \\ \hline
+  Q13 & Prazo & Atraso de atividade do caminho crítico (Documento de Tempo) & $\leq$ 1 dia; total $\leq$ 30 dias & A registrar no acompanhamento do cronograma \\ \hline
+  Q14 & Custos & Desvio do custo real em relação ao planejado por atividade (Documento de Custos) & $\leq$ 10\% & A registrar (horas reais) \\ \hline
+  Q15 & Riscos & Riscos de grau alto com mitigação executada (Documento de Riscos) & 4 de 4 (R2 a R5) & 2 de 4 executadas (R2, R3); R4 e R5 em andamento \\ \hline
+  Q16 & Coerência da documentação & Números, IDs e versões iguais entre os documentos, conferidos pela matriz de rastreabilidade & 0 divergências & 0 divergências após a conferência de 03/12/2026 \\ \hline
+  \caption{Critérios, métricas e metas de qualidade}
+\end{longtable}
+
+\section{Garantia da Qualidade}
+
+Atividades que previnem defeitos, executadas durante o desenvolvimento:
+
+\begin{itemize}
+  \item \textbf{Integração contínua:} a cada \emph{push} e \emph{pull request}, o GitHub Actions confere formatação, análise estática, testes, compilação para a web e os testes das regras do Firestore no emulador.
+  \item \textbf{Regras de negócio em um só lugar:} duração, horário de funcionamento, janela de dias e limite diário ficam em uma única classe, usada pela interface e pelos testes; as regras do Firestore repetem as validações no servidor.
+  \item \textbf{Revisão por pares:} cada integrante revisa as alterações do outro antes de integrá-las, com atenção ao caminho crítico (P4, P5, P7).
+  \item \textbf{Revisão de código antes da publicação:} antes de uma versão ser publicada, o conjunto de alterações é revisado em busca de defeitos de corretude, e os achados que procedem são corrigidos (por exemplo, a neutralização de fórmulas na planilha do relatório).
+  \item \textbf{Rastreabilidade:} cada requisito aponta para o código e o teste que o cobrem (\texttt{docs/rastreabilidade.md}), e os documentos são conferidos contra o sistema a cada versão.
+  \item \textbf{Protótipo antes do código:} as telas foram desenhadas (P3) antes da implementação, para reduzir retrabalho (risco R4).
+\end{itemize}
+
+\section{Controle da Qualidade}
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|l|X|l|}
+    \hline
+    \textbf{Nível} & \textbf{O que verifica} & \textbf{Instrumento} \\ \hline
+    Unidade & Regras de reserva, validação de cliente, relatório e formatação de datas & \texttt{flutter test} \\ \hline
+    Fluxo de telas & Reservar, consultar, cancelar, gerir quadras, bloquear, filtrar, relatório e painel & Testes de \emph{widget} com banco simulado \\ \hline
+    Regras e concorrência & Limite de 2 por dia, trava por horário, dois pedidos simultâneos, acesso do proprietário & Emulador do Firestore (Node) \\ \hline
+    Estático & Erros, avisos e formatação & \texttt{flutter analyze}, \texttt{dart format} \\ \hline
+    Aceite & Cenários 1 a 4 da Visão e checklist de entrega & Roteiro manual na versão publicada \\ \hline
+    Aparelho real & Toque, tamanho de texto, contraste e rede móvel & Manual, em pelo menos um smartphone \\ \hline
+  \end{tabularx}
+  \caption{Níveis de teste e instrumentos}
+\end{table}
+
+As métricas da seção 4 são medidas ao fim de P7 e de P8 e antes da entrega. O resultado é registrado neste documento, e qualquer meta não atingida gera um defeito ou uma ação corretiva.
+
+\section{Tratamento de Defeitos e Ações Corretivas}
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|l|X|X|}
+    \hline
+    \textbf{Gravidade} & \textbf{Exemplo} & \textbf{Tratamento} \\ \hline
+    Crítica & Reserva duplicada, limite diário ignorado, área administrativa aberta sem login, perda de dados & Bloqueia a publicação; corrigida de imediato e coberta por um novo teste \\ \hline
+    Maior & Fluxo principal (consultar, reservar, cancelar) falha em uma situação comum & Corrigida em P9 antes da entrega; usa a reserva de contingência se necessário \\ \hline
+    Menor & Texto, espaçamento ou mensagem inadequados & Corrigida se houver tempo; registrada caso contrário \\ \hline
+  \end{tabularx}
+  \caption{Gravidade dos defeitos e tratamento}
+\end{table}
+
+Cada defeito é registrado com o requisito afetado, o passo para reproduzi-lo e o teste que passou a cobri-lo. Se a correção consumir a reserva de contingência de tempo ou de custos, o consumo é registrado conforme os Documentos de Tempo e de Custos.
+
+\section{Critérios de Aceite da Entrega}
+
+A versão final só é entregue se:
+\begin{enumerate}
+  \item as metas Q1 a Q8, Q12 e Q16 estão atingidas;
+  \item não há defeito crítico ou maior em aberto;
+  \item o roteiro de aceite (cenários 1 a 4 da Visão) passa na versão publicada;
+  \item os documentos estão na versão vigente, em PDF, com o relatório consolidado, a introdução, a conclusão e o link do repositório;
+  \item o arquivo \texttt{.zip} foi enviado pelo Moodle até 06/12/2026.
+\end{enumerate}
+
+\section{Relação com Escopo, Cronograma, Custos e Riscos}
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|l|X|}
+    \hline
+    \textbf{Plano} & \textbf{Relação com a qualidade} \\ \hline
+    Escopo (Visão e EAP) & Os requisitos RF01 a RF22 e RNF01 a RNF08 são a base das metas Q1 a Q11; a entrega 1.7 da EAP executa as verificações. \\ \hline
+    Cronograma (Tempo) & As verificações ocorrem em P7 e P8 (dias 19 a 25) e a correção em P9 (dias 26 e 27); a reserva de contingência (dias 28 a 30) cobre defeitos maiores. A meta Q13 usa os limites do Documento de Tempo. \\ \hline
+    Custos & As verificações fazem parte de P8 e P9 (48 horas, \rs{1.920,00}) e não geram custo adicional; a meta Q14 usa o limite de 10\% do Documento de Custos. \\ \hline
+    Riscos & R1 se liga a Q10; R2 a Q3 e Q4; R3 a Q12; R4 a Q16 e ao aceite pela coordenação; R5 à documentação do Firebase; R6 ao teste de fumaça e ao consumo no console; R7 a Q3, que cobre o limite por telefone; R8 a Q8, que cobre o isolamento entre espaços. \\ \hline
+  \end{tabularx}
+  \caption{Relação do Plano de Qualidade com os demais planos}
+\end{table}
+
+\section{Resultados da Primeira Medição (31/10/2026)}
+
+\begin{itemize}
+  \item \textbf{Atingidas:} Q1 a Q8 e Q16.
+  \item \textbf{A medir:} Q9 (tempo de um usuário novo), Q10 (desempenho na versão publicada), Q13 (atrasos) e Q14 (horas reais).
+  \item \textbf{Parcial:} Q11 (falta a verificação em aparelho real), Q12 (falta o teste de fumaça completo) e Q15 (R4 e R5 em andamento).
+  \item \textbf{Observação sobre a cobertura:} o valor considera os arquivos carregados pelos testes; arquivos nunca importados por um teste não aparecem na medição.
+\end{itemize}
+
+As pendências entram em P8 e P9. A próxima medição deve ocorrer ao fim de P8 e ser registrada em uma nova versão deste documento.
+
+\section{Resultados da Segunda Medição (03/12/2026)}
+
+\begin{itemize}
+  \item \textbf{Atingidas:} Q1 a Q8 e Q16, agora com RF20 e RF21 e com o layout para computador da mudança SM02.
+  \item \textbf{Melhoradas:} Q9 passou de 4 para 3 passos no computador; Q11 passou a ser verificada por testes automatizados nas larguras de celular, tablet e computador.
+  \item \textbf{A medir:} Q9 (tempo de um usuário novo), Q10 (desempenho na versão publicada), Q13 (atrasos) e Q14 (horas reais).
+  \item \textbf{Parcial:} Q11 (falta o aparelho real), Q12 (a versão final precisa ser publicada e testada) e Q15 (R4 e R5 em andamento).
+\end{itemize}
+
+\section{Resultados da Terceira Medição (05/12/2026)}
+
+\begin{itemize}
+  \item \textbf{Atingidas:} Q1 a Q8 e Q16, agora com RF22 e o cenário de teste 5 da mudança SM03: 147 testes do aplicativo e 55 testes das regras passam, com 93,7\% de cobertura.
+  \item \textbf{A medir:} Q9 (tempo de um usuário novo), Q10 (desempenho na versão publicada), Q13 (atrasos) e Q14 (horas reais).
+  \item \textbf{Parcial:} Q11 (falta o aparelho real), Q12 (versão final publicada em 05/12/2026; falta o teste de fumaça completo no celular) e Q15 (R4 e R5 em andamento).
+\end{itemize}
+
+\end{document}

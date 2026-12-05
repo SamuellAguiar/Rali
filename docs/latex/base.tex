@@ -1,0 +1,79 @@
+% Base comum dos documentos do grupo (mesmo estilo do Documento de Custos).
+% Antes de \input{base}, definir: \docnome, \docversao e \docdata.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage[a4paper,left=3cm,right=3cm,top=3cm,bottom=3cm,headheight=30pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[hidelinks]{hyperref}
+
+% Títulos no mesmo estilo dos demais documentos do grupo.
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Trabalho de GPS - 2026.2\\\docnome}
+\rhead{Versão: \docversao\\Data: \docdata}
+\lfoot{Confidencial \textcopyright, 2026}
+\rfoot{Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\renewcommand{\arraystretch}{1.3}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setlength{\tabcolsep}{5pt}
+\setlist{nosep}
+
+\newcommand{\rs}[1]{R\$\,#1}
+\newcommand{\repositorio}{\url{https://github.com/SamuellAguiar/Rali}}
+\newcommand{\appurl}{\url{https://rali-4d19d.web.app}}
+
+% Capa: nome do documento, versão e integrantes.
+\newcommand{\capa}{%
+  \begin{titlepage}
+    \thispagestyle{empty}
+    \centering
+    \vspace*{0.28\textheight}
+    {\large\bfseries Trabalho de GPS - 2026.2\par}
+    \vspace{1.2cm}
+    {\Huge\bfseries \docnome\par}
+    \vspace{0.4cm}
+    {\large Versão \docversao\par}
+    \vfill
+    \raggedright
+    {\small\bfseries Nome completo dos integrantes do grupo:\par}
+    {\small Samuell Carlos de Oliveira Aguiar - 21.2.8025\par}
+    {\small Gustavo Gomes Rolim - 21.2.8031\par}
+  \end{titlepage}%
+}
+
+% Título centralizado da primeira página do conteúdo.
+\newcommand{\titulodoc}{%
+  \begin{center}
+    {\LARGE\bfseries \docnome}
+  \end{center}%
+}
+
+% Linha de histórico de revisão: data, versão, descrição.
+\newcommand{\historicorevisao}[1]{%
+  \section*{Histórico da Revisão}
+  \begin{tabularx}{\textwidth}{|l|c|X|}
+    \hline
+    \textbf{Data} & \textbf{Versão} & \textbf{Descrição} \\ \hline
+    #1
+  \end{tabularx}
+  \par\medskip
+  Autores: Samuell Aguiar e Gustavo Rolim.
+  \newpage
+}

@@ -1,0 +1,86 @@
+\newcommand{\docnome}{Relatório do Projeto: Rali}
+\newcommand{\docversao}{1.2}
+\newcommand{\docdata}{05/12/2026}
+\input{base}
+\usepackage{pdfpages}
+
+% Inclui um documento já gerado, com entrada no sumário.
+\newcommand{\incluir}[2]{%
+  \cleardoublepage
+  \phantomsection
+  \addcontentsline{toc}{subsection}{#1}%
+  \includepdf[pages=-,pagecommand={}]{#2}%
+}
+
+\begin{document}
+
+\capa
+
+\tableofcontents
+\newpage
+
+\titulodoc
+
+\section{Introdução}
+
+Este trabalho aplica conceitos de gerência de projetos de software, segundo o Guia PMBOK, ao planejamento de um sistema web para o agendamento de quadras de tênis, no contexto da disciplina CSI405 (UFOP, 2026/2). O sistema, chamado \textbf{Rali}, é desenvolvido em Flutter, com o Firebase como serviço de dados, autenticação e hospedagem.
+
+O sistema tem dois tipos de usuário. O \emph{cliente} consulta as quadras e os horários, reserva um horário de uma hora (no máximo dois por dia) informando nome completo e telefone, sem criar conta, e pode consultar e cancelar a reserva pelo código recebido. O \emph{proprietário} entra com login, cadastra e gerencia as quadras, bloqueia horários, consulta os agendamentos, cancela uma reserva explicando o motivo ao cliente pelo WhatsApp e gera relatórios das locações de um período, com os clientes identificados.
+
+Para além dos artefatos de planejamento, o grupo construiu o protótipo funcional, publicado em \appurl, cujo código-fonte está no repositório \repositorio. Os artefatos foram conferidos contra o sistema, e a matriz de rastreabilidade (\texttt{docs/rastreabilidade.md}) liga cada requisito ao código e ao teste que o cobre.
+
+\subsection{Equipe e Premissas Gerais}
+
+A equipe é formada por Samuell Carlos de Oliveira Aguiar (21.2.8025) e Gustavo Gomes Rolim (21.2.8031). As decisões que o enunciado deixou em aberto foram registradas como premissas na seção 3.2 do Documento de Visão: o cliente é identificado pelo telefone, o funcionamento é das 07h às 22h, as reservas valem até 7 dias à frente, o código tem o formato \texttt{TN-XXXX-XXXX-XXXX-XXXX} e serve ao cliente para consultar e cancelar a reserva. As mudanças aprovadas durante o projeto (vários espaços, ingresso com QR Code, envio pelo WhatsApp, layout para computador e cancelamento pelo proprietário com o motivo) também foram registradas como premissas na Visão v1.4.
+
+\section{Artefatos}
+
+\begin{table}[h]
+  \centering
+  \begin{tabularx}{\textwidth}{|l|X|c|}
+    \hline
+    \textbf{Artefato do enunciado} & \textbf{Documento} & \textbf{Versão} \\ \hline
+    Documento de visão e de requisitos & Documento de Visão (seções 1 a 3: visão; seções 4 e 5: requisitos funcionais e não funcionais, histórias e cenários de teste) & 1.4 \\ \hline
+    Estrutura Analítica do Projeto & Estrutura Analítica do Projeto (EAP) & 1.2 \\ \hline
+    Cronograma & Documento de Tempo & 1.4 \\ \hline
+    Plano de gerenciamento de riscos & Documento de Riscos & 1.3 \\ \hline
+    Plano de gerenciamento da qualidade & Plano de Gerenciamento da Qualidade & 1.2 \\ \hline
+    Planilha de custos & Documento de Custos & 1.3 \\ \hline
+  \end{tabularx}
+  \caption{Artefatos incluídos neste relatório}
+\end{table}
+
+Os documentos são coerentes entre si: a EAP decompõe o escopo da Visão em entregas; o cronograma (P1 a P9) agrupa os pacotes da EAP, com 27 dias de execução e 3 de contingência; os custos derivam das durações e dos responsáveis do cronograma (208 horas e \rs{8.320,00} de pessoal, \rs{9.460,00} no total com infraestrutura e reservas); o plano de riscos considera escopo, prazo e custo; e o plano de qualidade define as metas verificadas nos testes do sistema. As três mudanças de escopo aprovadas (SM01 a SM03) passaram pelo controle de mudanças: SM01 e SM02 consumiram as 24 horas da reserva de contingência, e as 4 horas de SM03 foram absorvidas pela folga da atividade P9, sem alterar o prazo nem o orçamento total.
+
+\incluir{Documento de Visão}{../TP_GPS_Visao.pdf}
+\incluir{Estrutura Analítica do Projeto (EAP)}{../TP_GPS_EAP.pdf}
+\incluir{Documento de Tempo}{../TP_GPS_Tempo.pdf}
+\incluir{Documento de Riscos}{../TP_GPS_Risco.pdf}
+\incluir{Plano de Gerenciamento da Qualidade}{../TP_GPS_Qualidade.pdf}
+\incluir{Documento de Custos}{../TP_GPS_Custos.pdf}
+
+\cleardoublepage
+\section{Conclusão e Aprendizados}
+
+O trabalho mostrou como os artefatos de planejamento e o produto se influenciam. Os principais aprendizados do grupo foram:
+
+\begin{itemize}[itemsep=0.5em]
+  \item \textbf{Documentos e sistema se afastam rápido.} Ao conferir o enunciado, os documentos e o sistema, apareceram lacunas que nenhum dos três mostrava sozinho: o relatório por período exigido pelo enunciado não existia no aplicativo, a edição de quadras e o resumo do dia da Visão estavam incompletos e o \texttt{README} descrevia um estado anterior. Manter uma matriz de rastreabilidade e revisá-la a cada versão evita esse desvio.
+  \item \textbf{Premissas explícitas reduzem o retrabalho.} O enunciado não diz como identificar um cliente que não tem conta. A decisão de usar o telefone é simples, mas determina o limite diário, o relatório e um risco (R7). Registrá-la como premissa e como risco deixou a limitação visível.
+  \item \textbf{Regras de integridade pertencem ao servidor.} Garantir que duas pessoas não reservem o mesmo horário exigiu uma transação e uma trava por horário, validadas por regras do Firestore e por testes de concorrência no emulador. Testar no ambiente real é o que reduz o risco R2.
+  \item \textbf{Publicar cedo reduz o risco de hospedagem.} Ter a versão no ar desde o início (risco R3) permite descobrir diferenças entre o ambiente local e o hospedado enquanto ainda há folga no cronograma.
+  \item \textbf{Cronograma relativo precisa de uma âncora.} Planejar em dias de trabalho sem datas dificulta comparar o plano com o prazo real; relacionar os dias à data de entrega (06/12/2026) deixa a folga visível.
+  \item \textbf{Mudança de escopo precisa de controle.} Novas funcionalidades, como os vários espaços, o layout para computador e o cancelamento pelo proprietário, só entraram depois de estimar o tempo, identificar os pacotes da EAP afetados e avaliar os riscos. Sem esse registro, a reserva de contingência teria sido gasta sem que ninguém soubesse em quê; com ele, quando a reserva acabou, ficou claro que a última mudança teria de caber na folga de uma atividade.
+  \item \textbf{Equipe pequena exige conhecimento compartilhado.} Com apenas dois integrantes, documentar a configuração do Firebase e revisar o trabalho um do outro reduz a dependência de uma só pessoa (risco R5).
+  \item \textbf{Qualidade se mede.} Transformar “funciona” em metas (testes que passam, avisos de análise, cobertura, cenários de aceite) tornou o estado do projeto verificável e mostrou o que ainda falta: testes em aparelhos reais, medição de desempenho e registro das horas reais.
+\end{itemize}
+
+Ficam como trabalhos futuros os itens fora do escopo da EAP: pagamento e preço das quadras, notificações e a verificação do limite diário em servidor próprio, caso o risco R7 se concretize.
+
+\section*{Repositório}
+
+Código-fonte, testes, regras do Firestore e documentação: \repositorio
+
+Versão publicada: \appurl
+
+\end{document}
