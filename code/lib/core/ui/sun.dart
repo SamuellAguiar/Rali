@@ -1,8 +1,10 @@
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 
 import '../../app/theme/rali_colors.dart';
+import '../../app/theme/rali_motion.dart';
 
 /// Posição do sol numa hora do dia (de 7,0 a 21,0), usada para desenhar a
 /// sombra da rede na quadra. Depois das 18h a quadra usa os refletores.
@@ -32,7 +34,77 @@ class Sun {
   /// Achatamento (de 0 a 1) da sombra de uma palavra no chão.
   double get flatten => 0.2 + 0.5 * math.pow(s.abs().clamp(0, 1), 1.5);
 
+  /// Largura (eixo `wdth` da Anybody, de 52 a 126) do numeral da hora: estica
+  /// quando a sombra está comprida.
+  double get numeralWidth {
+    if (night > 0) return lerpDouble(length < 4 ? 70 : 110, 118, night)!;
+    return (52 + 80 * math.pow(s.abs(), 1.2)).clamp(52, 126).toDouble();
+  }
+
   bool get isNight => hour >= sunsetHour;
+
+  String get lightLabel => isNight ? 'refletores' : 'luz natural';
+}
+
+/// Faz o sol percorrer o dia sem parar (de 7h às 18h e de volta). Com
+/// "reduzir movimento" ligado, fica parado em [staticHour].
+class SunSweep extends StatefulWidget {
+  const SunSweep({
+    super.key,
+    required this.builder,
+    this.staticHour = 10,
+    this.phase = 0,
+  });
+
+  /// Recebe a hora atual (de 7,0 a 17,9).
+  final Widget Function(BuildContext context, double hour) builder;
+  final double staticHour;
+
+  /// Defasagem, em horas, entre vários sóis na mesma tela.
+  final double phase;
+
+  @override
+  State<SunSweep> createState() => _SunSweepState();
+}
+
+class _SunSweepState extends State<SunSweep>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: RaliMotion.sunSweep,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return widget.builder(context, widget.staticHour);
+    }
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        // Vai e volta (7h, 18h, 7h) com suavização nos extremos.
+        final t = 0.5 - 0.5 * math.cos(_c.value * 2 * math.pi);
+        final hour = (7 + 11 * t + widget.phase).clamp(7, 17.9).toDouble();
+        return widget.builder(context, hour);
+      },
+    );
+  }
 }
 
 /// Quadra de tênis vista de cima (23,77 x 10,97 m, com 3 m de folga), com as

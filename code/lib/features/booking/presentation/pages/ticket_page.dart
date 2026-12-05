@@ -6,6 +6,7 @@ import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/rali_colors.dart';
 import '../../../../app/theme/rali_motion.dart';
+import '../../../../core/ui/call_stamp.dart';
 import '../../../../core/ui/responsive.dart';
 import '../../../../core/ui/sun.dart';
 import '../../../../core/ui/surface_style.dart';
@@ -117,6 +118,18 @@ class _TicketPageState extends ConsumerState<TicketPage>
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                // O carimbo do juiz de linha: a bola foi dentro.
+                                ExcludeSemantics(
+                                  child: CallStamp(
+                                    text: 'Dentro.',
+                                    color: RaliColors.ferro,
+                                    size:
+                                        MediaQuery.sizeOf(context).width
+                                            .clamp(320.0, 640.0) *
+                                        0.18,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
                                 Semantics(
                                   header: true,
                                   child: Text(
