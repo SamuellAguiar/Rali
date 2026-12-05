@@ -7,6 +7,7 @@ import '../../../../app/theme/rali_colors.dart';
 import '../../../../core/ui/rali_wordmark.dart';
 import '../../../../core/ui/responsive.dart';
 import '../../../../core/ui/shadow_tab_bar.dart';
+import '../../../../core/ui/sun.dart';
 import '../../../venue/application/venue_providers.dart';
 
 /// Estrutura das telas do cliente: abas embaixo no celular, barra no topo no
@@ -58,7 +59,12 @@ class ClientShell extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 32),
                 child: Row(
                   children: [
-                    const RaliWordmark(size: 28, hour: 16),
+                    // A sombra da marca acompanha o sol.
+                    SunSweep(
+                      staticHour: 16,
+                      builder: (context, hour) =>
+                          RaliWordmark(size: 28, hour: hour),
+                    ),
                     const SizedBox(width: 32),
                     for (final (i, label) in _labels.indexed)
                       _TopTab(

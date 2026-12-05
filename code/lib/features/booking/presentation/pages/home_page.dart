@@ -5,12 +5,14 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/rali_colors.dart';
+import '../../../../app/theme/rali_motion.dart';
 import '../../../../core/clock.dart';
 import '../../../../core/constants/booking_rules.dart';
 import '../../../../core/date_utils.dart';
 import '../../../../core/ui/cut_border.dart';
 import '../../../../core/ui/rali_wordmark.dart';
 import '../../../../core/ui/responsive.dart';
+import '../../../../core/ui/sun.dart';
 import '../../../../core/ui/surface_style.dart';
 import '../../../venue/application/venue_providers.dart';
 import '../../../venue/domain/venue.dart';
@@ -103,7 +105,12 @@ class _Agenda extends ConsumerWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const RaliWordmark(size: 30, hour: 16),
+                // A sombra da marca acompanha o sol.
+                SunSweep(
+                  staticHour: 16,
+                  builder: (context, hour) =>
+                      RaliWordmark(size: 30, hour: hour),
+                ),
                 const SizedBox(width: 14),
                 Expanded(child: _VenueName(venue: venue, alignEnd: true)),
               ],
@@ -171,10 +178,10 @@ class _Agenda extends ConsumerWidget {
                   spacing: 16,
                   runSpacing: 16,
                   children: [
-                    for (final court in list)
+                    for (final (i, court) in list.indexed)
                       SizedBox(
                         width: width,
-                        child: _CourtSlots(court: court),
+                        child: _CourtSlots(court: court, index: i),
                       ),
                   ],
                 );
@@ -319,15 +326,27 @@ class _DaySelector extends StatelessWidget {
   }
 }
 
-/// Uma quadra: faixa na cor do piso e os horários do dia escolhido.
-class _CourtSlots extends ConsumerWidget {
-  const _CourtSlots({required this.court});
+/// Uma quadra: o cartaz na cor do piso e os horários do dia escolhido.
+class _CourtSlots extends ConsumerStatefulWidget {
+  const _CourtSlots({required this.court, required this.index});
 
   final Court court;
 
+  /// Posição da quadra na lista: defasa o sol de cada cartaz.
+  final int index;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_CourtSlots> createState() => _CourtSlotsState();
+}
+
+class _CourtSlotsState extends ConsumerState<_CourtSlots> {
+  /// Hora sob o mouse (computador): a sombra mostra como ela fica.
+  int? _hover;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final court = widget.court;
     final draft = ref.watch(bookingDraftProvider);
     final availability = ref.watch(availabilityProvider);
     final now = ref.watch(clockProvider)();
@@ -344,6 +363,10 @@ class _CourtSlots extends ConsumerWidget {
           h,
     ];
     final free = data?.freeHours(court.id, date, now).length;
+    final picked = [
+      for (final s in draft.slots)
+        if (s.courtId == court.id && s.date == date) s.hour,
+    ];
 
     return CutCorner(
       cut: 22,
@@ -351,43 +374,15 @@ class _CourtSlots extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            color: court.surface.color,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Semantics(
-              header: true,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          court.title,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: RaliColors.ferro,
-                          ),
-                        ),
-                        Text(
-                          court.surface.label,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: RaliColors.ferro,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (free != null)
-                    Text(
-                      free == 1 ? '1 horário livre' : '$free horários livres',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: RaliColors.ferro,
-                      ),
-                    ),
-                ],
-              ),
-            ),
+          _CourtPoster(
+            court: court,
+            phase: widget.index * 0.6,
+            hour: _hover ?? picked.lastOrNull,
+            freeLabel: free == null
+                ? null
+                : free == 1
+                ? '1 horário livre'
+                : '$free horários livres',
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
@@ -419,6 +414,13 @@ class _CourtSlots extends ConsumerWidget {
                             SlotRef(courtId: court.id, date: date, hour: h),
                             now,
                           ),
+                          onHover: (inside) => setState(
+                            () => _hover = inside
+                                ? h
+                                : _hover == h
+                                ? null
+                                : _hover,
+                          ),
                         ),
                     ],
                   ),
@@ -429,16 +431,140 @@ class _CourtSlots extends ConsumerWidget {
   }
 }
 
+/// O cartaz da quadra: o piso visto de cima com a sombra da rede. Sem hora
+/// escolhida, o sol percorre o dia; ao escolher (ou passar o mouse sobre) uma
+/// hora, a sombra vai até ela e aparece o numeral, que estica quando a sombra
+/// fica comprida.
+class _CourtPoster extends StatelessWidget {
+  const _CourtPoster({
+    required this.court,
+    required this.phase,
+    required this.hour,
+    required this.freeLabel,
+  });
+
+  final Court court;
+  final double phase;
+
+  /// Hora escolhida ou sob o mouse; `null` deixa o sol percorrer o dia.
+  final int? hour;
+  final String? freeLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ground = court.surface.color;
+    final still = MediaQuery.disableAnimationsOf(context);
+    final target = hour;
+
+    return SunSweep(
+      phase: phase,
+      staticHour: 10 + phase,
+      builder: (context, sweep) => TweenAnimationBuilder<double>(
+        tween: Tween(end: target?.toDouble() ?? sweep),
+        duration: still ? Duration.zero : RaliMotion.shadow,
+        curve: RaliMotion.sheetCurve,
+        builder: (context, shown, _) {
+          final sun = Sun(shown);
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: ExcludeSemantics(
+                  child: CustomPaint(
+                    painter: SunCourtPainter(
+                      ground: ground,
+                      hour: shown,
+                      cover: true,
+                      shadowStrength: 0.5,
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              court.title,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                color: RaliColors.ferro,
+                              ),
+                            ),
+                            Text(
+                              court.surface.label,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: RaliColors.ferro,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            Text(
+                              freeLabel ?? ' ',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: RaliColors.ferro,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (target != null)
+                      ExcludeSemantics(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              '${target.toString().padLeft(2, '0')}:00',
+                              key: ValueKey('numeral-${court.id}'),
+                              style: RaliType.display(
+                                40,
+                                wdth: sun.numeralWidth,
+                                height: 0.9,
+                                tracking: -1.2,
+                                color: RaliColors.ferro,
+                              ),
+                            ),
+                            Text(
+                              'com ${Sun(target.toDouble()).lightLabel}',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: RaliColors.ferro,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
 class _HourChip extends ConsumerWidget {
   const _HourChip({
     required this.court,
     required this.slot,
     required this.status,
+    required this.onHover,
   });
 
   final Court court;
   final SlotRef slot;
   final SlotStatus status;
+
+  /// Mouse entrou (`true`) ou saiu (`false`) de uma hora livre ou escolhida.
+  final ValueChanged<bool> onHover;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -448,6 +574,7 @@ class _HourChip extends ConsumerWidget {
     final free = status == SlotStatus.free;
     final enabled = free || picked;
     final label = hourLabel(slot.hour);
+    final still = MediaQuery.disableAnimationsOf(context);
 
     final Color bg;
     final Color fg;
@@ -461,6 +588,12 @@ class _HourChip extends ConsumerWidget {
       bg = RaliColors.cal2;
       fg = RaliColors.textoSuave;
     }
+    final shape = CutCornerBorder(
+      cut: 8,
+      side: free && !picked
+          ? const BorderSide(color: RaliColors.ferro, width: 1.5)
+          : BorderSide.none,
+    );
 
     return Semantics(
       button: enabled,
@@ -474,38 +607,45 @@ class _HourChip extends ConsumerWidget {
               ? 'livre'
               : 'ocupado'}',
       child: ExcludeSemantics(
-        child: Material(
-          color: bg,
-          shape: CutCornerBorder(
-            cut: 8,
-            side: free && !picked
-                ? const BorderSide(color: RaliColors.ferro, width: 1.5)
-                : BorderSide.none,
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            key: ValueKey('slot-${court.id}-${slot.hour}'),
-            onTap: enabled
-                ? () => ref.read(bookingDraftProvider.notifier).toggle(slot)
-                : null,
-            child: SizedBox(
-              width: 68,
-              height: 44,
-              child: Center(
-                child: Text(
-                  label,
-                  style:
-                      RaliType.display(
-                        17,
-                        wdth: 100,
-                        weight: 700,
-                        height: 1,
-                        tracking: 0,
-                        color: fg,
-                      ).copyWith(
-                        decoration: enabled ? null : TextDecoration.lineThrough,
-                        decorationColor: fg,
-                      ),
+        // A cor desliza para o azul ao escolher.
+        child: AnimatedContainer(
+          duration: still ? Duration.zero : RaliMotion.press * 2,
+          decoration: ShapeDecoration(color: bg, shape: shape),
+          child: Material(
+            type: MaterialType.transparency,
+            shape: shape,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              key: ValueKey('slot-${court.id}-${slot.hour}'),
+              onTap: enabled
+                  ? () => ref.read(bookingDraftProvider.notifier).toggle(slot)
+                  : null,
+              onHover: enabled ? onHover : null,
+              // Hora ocupada fica "na sombra": hachurada, como na régua.
+              child: CustomPaint(
+                painter: enabled ? null : const _ShadePainter(),
+                child: SizedBox(
+                  width: 68,
+                  height: 44,
+                  child: Center(
+                    child: Text(
+                      label,
+                      style:
+                          RaliType.display(
+                            17,
+                            wdth: 100,
+                            weight: 700,
+                            height: 1,
+                            tracking: 0,
+                            color: fg,
+                          ).copyWith(
+                            decoration: enabled
+                                ? null
+                                : TextDecoration.lineThrough,
+                            decorationColor: fg,
+                          ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -514,6 +654,31 @@ class _HourChip extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Hachura diagonal de uma hora ocupada: a hora "na sombra".
+class _ShadePainter extends CustomPainter {
+  const _ShadePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = RaliColors.ferro.withValues(alpha: 0.12)
+      ..strokeWidth = 2;
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    for (var x = -size.height; x < size.width + size.height; x += 8) {
+      canvas.drawLine(
+        Offset(x, size.height),
+        Offset(x + size.height * 0.9, 0),
+        p,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_ShadePainter old) => false;
 }
 
 /// Barra do celular com os horários escolhidos e o botão de continuar.

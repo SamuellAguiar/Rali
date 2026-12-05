@@ -2,7 +2,7 @@
 
 Liga cada requisito do enunciado (`enunciado_tp_csi405_2026_2.pdf`) e do Documento de Visão v1.4 ao lugar no código (`code/`) e ao teste que o cobre. Os requisitos da Visão estão numerados de RF01 a RF22 e de RNF01 a RNF08.
 
-A modelagem do banco (coleções, campos, integridade e regras de acesso) está em `docs/modelagem/`. Os testes do app ficam em `code/test/` e os das regras do Firestore em `code/tools/firestore_rules_test/rules.test.js`. Conferência de 05/12/2026: 147 testes do app e 55 das regras passam, com 93,7% das linhas cobertas.
+A modelagem do banco (coleções, campos, integridade e regras de acesso) está em `docs/modelagem/`. Os testes do app ficam em `code/test/` e os das regras do Firestore em `code/tools/firestore_rules_test/rules.test.js`. Conferência de 05/12/2026: 158 testes do app e 55 das regras passam, com 93,1% das linhas cobertas.
 
 ## 1. Enunciado
 
@@ -70,7 +70,7 @@ Testes por requisito: RF01 a RF09 em `booking_flow_test.dart` e `firestore_booki
 | RNF05: sem duas reservas ativas no mesmo horário | Atende | trava `slots/{quadra_data_hora}` na mesma transação |
 | RNF06: dados continuam após fechar o app | Atende | Firestore |
 | RNF07: reserva só concluída depois de gravada | Atende | o ingresso só aparece depois que a transação confirma |
-| RNF08: mesmos componentes, tipografia e mensagens | Atende | tema único em `lib/app/theme/` e `app_theme_test.dart` |
+| RNF08: mesmos componentes, tipografia e mensagens | Atende | tema único em `lib/app/theme/` e `app_theme_test.dart`; animações com os tempos de `rali_motion.dart`, que respeitam "reduzir movimento" (`animations_test.dart`) |
 
 ## 3. Mudanças aprovadas
 

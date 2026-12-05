@@ -5,7 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/rali_colors.dart';
 import '../../../../core/date_utils.dart';
+import '../../../../core/ui/call_stamp.dart';
 import '../../../../core/ui/responsive.dart';
+import '../../../../core/ui/rodo_slider.dart';
+import '../../../../core/ui/surface_style.dart';
 import '../../application/booking_providers.dart';
 import '../../domain/booking.dart';
 import '../../domain/booking_failures.dart';
@@ -48,26 +51,11 @@ class _BookingLookupPageState extends ConsumerState<BookingLookupPage> {
 
   Future<void> _cancel(Booking booking) async {
     final messenger = ScaffoldMessenger.of(context);
+    // A confirmação é passar o rodo pela trilha inteira (ou Enter, ou o
+    // leitor de tela).
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Cancelar a reserva?'),
-        content: Text(
-          '${booking.courtTitle}, ${hourRange(booking.slot.hour)}. '
-          'O horário volta a ficar livre para outras pessoas.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Voltar'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: RaliColors.perigo),
-            child: const Text('Sim, cancelar'),
-          ),
-        ],
-      ),
+      builder: (context) => _CancelDialog(booking: booking),
     );
     if (confirmed != true) return;
     try {
@@ -169,6 +157,18 @@ class _Result extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (!value.isActive) ...[
+              // O carimbo do juiz de linha: fora.
+              ExcludeSemantics(
+                child: CallStamp(
+                  text: 'Fora.',
+                  color: RaliColors.perigo,
+                  size: 64,
+                  delay: Duration.zero,
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             ReservationCard(booking: value),
             const SizedBox(height: 16),
             if (value.isActive) ...[
@@ -210,6 +210,59 @@ class _Notice extends StatelessWidget {
       child: Semantics(
         liveRegion: true,
         child: Text(text, style: Theme.of(context).textTheme.bodyLarge),
+      ),
+    );
+  }
+}
+
+/// Confirmação do cancelamento: passar o rodo cancela, "Voltar" desiste.
+class _CancelDialog extends StatelessWidget {
+  const _CancelDialog({required this.booking});
+
+  final Booking booking;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Dialog(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 22, 24, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  'Cancelar a reserva?',
+                  style: theme.textTheme.headlineSmall,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                '${booking.courtTitle}, ${hourRange(booking.slot.hour)}. '
+                'O horário volta a ficar livre para outras pessoas.',
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 18),
+              RodoSlider(
+                label: 'Passe o rodo para cancelar',
+                trackColor: booking.surface.shade,
+                onCompleted: () => Navigator.of(context).pop(true),
+              ),
+              const SizedBox(height: 6),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: const Text('Voltar'),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

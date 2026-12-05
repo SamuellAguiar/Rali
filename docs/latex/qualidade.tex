@@ -69,8 +69,8 @@ As metas valem para a versão que será entregue. A coluna \emph{Medição em 05
   Q1 & Funcionalidade & Requisitos funcionais atendidos, conforme a matriz de rastreabilidade & 22 de 22 (100\%) & 22 de 22 \\ \hline
   Q2 & Cenários de aceite & Cenários de teste da Visão que passam em teste automatizado & 5 de 5 & 5 de 5 \\ \hline
   Q3 & Integridade das reservas & Reservas duplicadas ou acima do limite de 2 por dia, nos testes de concorrência das regras do Firestore & 0 & 0 (55 testes das regras passam) \\ \hline
-  Q4 & Testes automatizados & Testes do aplicativo que passam (\texttt{flutter test}) & 100\% & 147 de 147 \\ \hline
-  Q5 & Cobertura de testes & Linhas cobertas (\texttt{flutter test --coverage}), no total e em \texttt{domain}, \texttt{data} e \texttt{presentation} & $\geq$ 80\% em cada & 93,7\% total (domínio 87,6\%; dados 98,1\%; telas 94,4\%) \\ \hline
+  Q4 & Testes automatizados & Testes do aplicativo que passam (\texttt{flutter test}) & 100\% & 158 de 158 \\ \hline
+  Q5 & Cobertura de testes & Linhas cobertas (\texttt{flutter test --coverage}), no total e em \texttt{domain}, \texttt{data} e \texttt{presentation} & $\geq$ 80\% em cada & 93,1\% total (domínio 87,6\%; dados 98,1\%; telas 94,5\%) \\ \hline
   Q6 & Análise estática & Avisos de \texttt{flutter analyze} & 0 & 0 \\ \hline
   Q7 & Formatação e compilação & \texttt{dart format} sem alterações; \texttt{flutter build web --release} sem erro & Ambos verdes & Verdes \\ \hline
   Q8 & Segurança de acesso & Telas administrativas inacessíveis sem login, e escrita só para o proprietário, nos testes das regras & 100\% dos testes & Atende \\ \hline
@@ -183,7 +183,8 @@ As pendências entram em P8 e P9. A próxima medição deve ocorrer ao fim de P8
 \section{Resultados da Terceira Medição (05/12/2026)}
 
 \begin{itemize}
-  \item \textbf{Atingidas:} Q1 a Q8 e Q16, agora com RF22 e o cenário de teste 5 da mudança SM03: 147 testes do aplicativo e 55 testes das regras passam, com 93,7\% de cobertura.
+  \item \textbf{Atingidas:} Q1 a Q8 e Q16, agora com RF22 e o cenário de teste 5 da mudança SM03: 158 testes do aplicativo e 55 testes das regras passam, com 93,1\% de cobertura.
+  \item \textbf{Acessibilidade das animações:} a abertura, a sombra da hora escolhida, os carimbos e o rodo respeitam a opção de reduzir movimento do sistema e não acrescentam passos ao fluxo; o rodo também funciona com o teclado e com o leitor de tela.
   \item \textbf{A medir:} Q9 (tempo de um usuário novo), Q10 (desempenho na versão publicada), Q13 (atrasos) e Q14 (horas reais).
   \item \textbf{Parcial:} Q11 (falta o aparelho real), Q12 (versão final publicada em 05/12/2026; falta o teste de fumaça completo no celular) e Q15 (R4 e R5 em andamento).
 \end{itemize}

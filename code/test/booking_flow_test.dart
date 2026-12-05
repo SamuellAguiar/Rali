@@ -245,10 +245,15 @@ void main() {
 
       await tester.tap(find.text('Cancelar reserva'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Sim, cancelar'));
+      // Confirma passando o rodo pela trilha inteira.
+      await tester.drag(
+        find.byKey(const ValueKey('rodo-cabo')),
+        const Offset(600, 0),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Cancelada'), findsOneWidget);
+      expect(find.text('Fora.'), findsOneWidget);
       expect(find.text('Cancelar reserva'), findsNothing);
       expect(
         (await venueCol(db, 'slots').doc('ouro_20261031_16').get()).exists,
