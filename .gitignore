@@ -1,0 +1,10 @@
+# Sistema e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.iml
+
+# Saída do LaTeX (docs/latex/build.sh)
+docs/latex/build/
