@@ -3,7 +3,7 @@
 Este guia mostra como testar o sistema inteiro num computador, sem depender de nenhuma conta do grupo. Há três níveis, do mais rápido ao mais completo:
 
 1. **Abrir o site publicado:** nada para instalar (seção 1).
-2. **Rodar os testes automáticos:** 158 testes do app e 55 testes das regras de segurança do banco (seção 4).
+2. **Rodar os testes automáticos:** 161 testes do app e 55 testes das regras de segurança do banco (seção 4).
 3. **Rodar o app no computador com um banco local já preenchido** e seguir o roteiro de teste, que passa por todos os requisitos (seções 5 e 6).
 
 Nos níveis 2 e 3 nada é gravado no banco real: o banco local (Firebase Emulator Suite) roda no próprio computador e é apagado ao fechar.
@@ -59,13 +59,13 @@ flutter build web --release
 | --- | --- |
 | `dart format` | `Formatted ... (0 changed)` |
 | `flutter analyze` | `No issues found!` |
-| `flutter test` | `+158: All tests passed!` |
+| `flutter test` | `+161: All tests passed!` |
 | testes das regras | `tests 55`, `pass 55`, `fail 0` e `Script exited successfully (code 0)` |
 | `flutter build web --release` | `Built build\web` |
 
 Os testes das regras sobem um Firestore local na porta 8181, gravam e leem como cliente, como proprietário e como estranho, e conferem o que as regras deixam passar, inclusive dois pedidos ao mesmo tempo para o mesmo horário. Nas mensagens aparecem vários `PERMISSION_DENIED`: são as tentativas que os testes esperam que sejam recusadas.
 
-A cobertura sai com `flutter test --coverage` (arquivo `coverage/lcov.info`; o projeto mede 93,1%). A relação entre cada requisito e o teste que o cobre está em [`rastreabilidade.md`](rastreabilidade.md).
+A cobertura sai com `flutter test --coverage` (arquivo `coverage/lcov.info`; o projeto mede 93,4%). A relação entre cada requisito e o teste que o cobre está em [`rastreabilidade.md`](rastreabilidade.md).
 
 ## 5. O app no computador, com o banco local
 

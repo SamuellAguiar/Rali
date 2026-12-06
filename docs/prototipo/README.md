@@ -120,7 +120,7 @@ As animações da identidade (abertura, sol, sombra, carimbos e rodo) saíram na
 | Animação | Onde | Implementação |
 | --- | --- | --- |
 | Abertura: o sol percorre a quadra e a sombra da marca gira | ao abrir o app em `/` ou na página de um espaço; some em menos de 3 s e um toque ou tecla pula | `IntroGate` (`intro_overlay.dart`) |
-| Sol percorrendo o dia na quadra vista de cima | cartaz de cada quadra, enquanto nenhuma hora foi escolhida | `SunSweep` (`sun.dart`) |
+| Sol percorrendo o dia na quadra vista de cima, uma vez ao abrir, até a hora de agora (depois ele para, para o app não ficar redesenhando a tela à toa) | cartaz de cada quadra | `SunSweep` (`sun.dart`) |
 | Sombra da rede indo até a hora escolhida (ou sob o mouse) e o numeral da hora esticando com a sombra | cartaz de cada quadra | `_CourtPoster` (`home_page.dart`), `Sun.numeralWidth` |
 | Sombra da marca acompanhando o sol | topo da tela do cliente | `SunSweep` com `RaliWordmark` |
 | Hora ocupada hachurada ("na sombra") e cor deslizando para o azul ao escolher | horários | `_HourChip` (`home_page.dart`) |
