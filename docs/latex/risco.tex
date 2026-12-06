@@ -1,5 +1,5 @@
 \newcommand{\docnome}{Documento de Riscos}
-\newcommand{\docversao}{1.4}
+\newcommand{\docversao}{1.5}
 \newcommand{\docdata}{05/12/2026}
 \input{base}
 
@@ -13,6 +13,7 @@
   03/12/2026 & 1.2 & Inclusão do risco R8 (cadastro aberto de proprietários), vindo da mudança SM01; registro do consumo da reserva de contingência; situação dos riscos em 03/12/2026. \\ \hline
   05/12/2026 & 1.3 & Registro da mudança SM03, absorvida pela folga das atividades; publicação da versão final; situação dos riscos em 05/12/2026. \\ \hline
   05/12/2026 & 1.4 & Mitigação do risco R1 medida no site publicado. \\ \hline
+  05/12/2026 & 1.5 & Contagem dos testes depois da correção de desempenho das animações. \\ \hline
 }
 
 \tableofcontents
@@ -187,7 +188,7 @@ A reserva de contingência de três dias foi consumida pelas mudanças aprovadas
     \hline
     \textbf{ID} & \textbf{Mitigação} & \textbf{Situação} \\ \hline
     R1 & Executada & O app consulta apenas as reservas e bloqueios do intervalo de datas exibido. No site publicado, os horários aparecem de 1,6 a 1,9 s depois de abrir o app e em 0,1 s ao trocar de dia, abaixo da meta de 2 s (Q10). \\ \hline
-    R2 & Executada & A reserva é gravada em uma transação e só é confirmada ao usuário depois da gravação. Há 158 testes automatizados e 55 testes das regras do Firestore, que cobrem inclusive dois pedidos simultâneos para o mesmo horário. \\ \hline
+    R2 & Executada & A reserva é gravada em uma transação e só é confirmada ao usuário depois da gravação. Há 161 testes automatizados e 55 testes das regras do Firestore, que cobrem inclusive dois pedidos simultâneos para o mesmo horário. \\ \hline
     R3 & Executada & Versões publicadas em \appurl{} em 31/10/2026, 05/11/2026 e 05/12/2026 (versão final, com o layout para computador e a mudança SM03), com os passos de configuração no \texttt{README}. Falta repetir os fluxos no celular, no ambiente hospedado. \\ \hline
     R4 & Em andamento & As interpretações do enunciado e as mudanças aprovadas estão registradas como premissas na Visão v1.5 e na matriz de rastreabilidade. A validação direcionada com a coordenação ainda não foi registrada. \\ \hline
     R5 & Parcial & Os passos do Firebase estão documentados no \texttt{README}. Falta registrar que o outro integrante executou uma gravação e uma consulta sem ajuda. \\ \hline

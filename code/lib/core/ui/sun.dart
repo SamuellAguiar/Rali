@@ -46,22 +46,40 @@ class Sun {
   String get lightLabel => isNight ? 'refletores' : 'luz natural';
 }
 
-/// Faz o sol percorrer o dia sem parar (de 7h às 18h e de volta). Com
-/// "reduzir movimento" ligado, fica parado em [staticHour].
+/// Faz o sol percorrer o dia uma vez, das 7h até a hora de agora (com os
+/// refletores, se já for noite), e parar ali. Um sol girando sem parar
+/// deixaria o app redesenhando a tela inteira a cada quadro, o que trava a
+/// rolagem e gasta bateria. Com "reduzir movimento" ligado, o sol já aparece
+/// parado.
+///
+/// Use dentro de um `RepaintBoundary`, envolvendo só o que se move: o
+/// [builder] roda a cada quadro enquanto o sol anda.
 class SunSweep extends StatefulWidget {
   const SunSweep({
     super.key,
     required this.builder,
-    this.staticHour = 10,
+    this.restHour,
     this.phase = 0,
+    this.running = true,
   });
 
-  /// Recebe a hora atual (de 7,0 a 17,9).
+  /// Recebe a hora do sol (de 7,0 a 21,0).
   final Widget Function(BuildContext context, double hour) builder;
-  final double staticHour;
 
-  /// Defasagem, em horas, entre vários sóis na mesma tela.
+  /// Onde o sol para. Sem valor, é a hora de agora.
+  final double? restHour;
+
+  /// Defasagem, em horas, no começo do percurso (vários sóis na mesma tela).
   final double phase;
+
+  /// `false` pausa o sol onde ele está.
+  final bool running;
+
+  /// A hora de agora, entre 7h e 21h (o último horário de jogo).
+  static double now() {
+    final t = DateTime.now();
+    return (t.hour + t.minute / 60).clamp(7, 21).toDouble();
+  }
 
   @override
   State<SunSweep> createState() => _SunSweepState();
@@ -73,14 +91,25 @@ class _SunSweepState extends State<SunSweep>
     vsync: this,
     duration: RaliMotion.sunSweep,
   );
+  late final double _rest = widget.restHour ?? SunSweep.now();
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(SunSweep oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _sync();
+  }
+
+  void _sync() {
+    if (MediaQuery.disableAnimationsOf(context) || !widget.running) {
       _c.stop();
-    } else if (!_c.isAnimating) {
-      _c.repeat();
+    } else if (!_c.isAnimating && !_c.isCompleted) {
+      _c.forward();
     }
   }
 
@@ -93,15 +122,14 @@ class _SunSweepState extends State<SunSweep>
   @override
   Widget build(BuildContext context) {
     if (MediaQuery.disableAnimationsOf(context)) {
-      return widget.builder(context, widget.staticHour);
+      return widget.builder(context, _rest);
     }
     return AnimatedBuilder(
       animation: _c,
       builder: (context, _) {
-        // Vai e volta (7h, 18h, 7h) com suavização nos extremos.
-        final t = 0.5 - 0.5 * math.cos(_c.value * 2 * math.pi);
-        final hour = (7 + 11 * t + widget.phase).clamp(7, 17.9).toDouble();
-        return widget.builder(context, hour);
+        final start = (7 + widget.phase).clamp(7, _rest).toDouble();
+        final t = Curves.easeInOut.transform(_c.value);
+        return widget.builder(context, start + (_rest - start) * t);
       },
     );
   }

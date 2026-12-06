@@ -36,11 +36,11 @@ Detalhes do app, de como rodar e dos testes estão em [code/README.md](code/READ
 | --- | --- | --- |
 | Documento de Visão (com os requisitos) | 1.5 | [TP_GPS_Visao.pdf](docs/TP_GPS_Visao.pdf) |
 | Estrutura Analítica do Projeto (EAP) | 1.3 | [TP_GPS_EAP.pdf](docs/TP_GPS_EAP.pdf) |
-| Documento de Tempo (cronograma) | 1.5 | [TP_GPS_Tempo.pdf](docs/TP_GPS_Tempo.pdf) |
-| Documento de Riscos | 1.4 | [TP_GPS_Risco.pdf](docs/TP_GPS_Risco.pdf) |
-| Plano de Gerenciamento da Qualidade | 1.3 | [TP_GPS_Qualidade.pdf](docs/TP_GPS_Qualidade.pdf) |
+| Documento de Tempo (cronograma) | 1.6 | [TP_GPS_Tempo.pdf](docs/TP_GPS_Tempo.pdf) |
+| Documento de Riscos | 1.5 | [TP_GPS_Risco.pdf](docs/TP_GPS_Risco.pdf) |
+| Plano de Gerenciamento da Qualidade | 1.4 | [TP_GPS_Qualidade.pdf](docs/TP_GPS_Qualidade.pdf) |
 | Documento de Custos | 1.4 | [TP_GPS_Custos.pdf](docs/TP_GPS_Custos.pdf) |
-| Relatório consolidado | 1.3 | [TP_GPS_Relatorio_Consolidado.pdf](docs/TP_GPS_Relatorio_Consolidado.pdf) |
+| Relatório consolidado | 1.4 | [TP_GPS_Relatorio_Consolidado.pdf](docs/TP_GPS_Relatorio_Consolidado.pdf) |
 
 Também em `docs/`:
 

@@ -2,7 +2,7 @@
 
 Liga cada requisito do enunciado (`enunciado_tp_csi405_2026_2.pdf`) e do Documento de Visão v1.5 ao lugar no código (`code/`) e ao teste que o cobre. Os requisitos da Visão estão numerados de RF01 a RF22 e de RNF01 a RNF08.
 
-A modelagem do banco (coleções, campos, integridade e regras de acesso) está em `docs/modelagem/`. Os testes do app ficam em `code/test/` e os das regras do Firestore em `code/tools/firestore_rules_test/rules.test.js`. Conferência de 05/12/2026: 158 testes do app e 55 das regras passam, com 93,1% das linhas cobertas.
+A modelagem do banco (coleções, campos, integridade e regras de acesso) está em `docs/modelagem/`. Os testes do app ficam em `code/test/` e os das regras do Firestore em `code/tools/firestore_rules_test/rules.test.js`. Conferência de 05/12/2026: 161 testes do app e 55 das regras passam, com 93,4% das linhas cobertas.
 
 ## 1. Enunciado
 
@@ -104,8 +104,8 @@ Revisão feita em 02/11/2026 nas regras do Firestore e na configuração do Host
 | --- | --- | --- |
 | Visão | 1.5 | partes interessadas (seção 2.3) |
 | EAP | 1.3 | comunicação e partes interessadas no pacote 1.1.7 |
-| Tempo | 1.5 | situação das atividades depois da publicação da versão final |
-| Riscos | 1.4 | R1 medido no site publicado |
-| Qualidade | 1.3 | Q10 medido no site publicado, Q13 atingida e Q14 não medida (horas não apontadas) |
+| Tempo | 1.6 | contagem dos testes depois da correção de desempenho das animações |
+| Riscos | 1.5 | R1 medido no site publicado; contagem dos testes atualizada |
+| Qualidade | 1.4 | desempenho das animações, 161 testes e 93,4% de cobertura |
 | Custos | 1.4 | WhatsApp na lista de ferramentas; orçamento total inalterado (R$ 9.460,00) |
-| Relatório consolidado | 1.3 | comunicação, partes interessadas e equipe; duas lições novas |
+| Relatório consolidado | 1.4 | versões novas de Tempo, Riscos e Qualidade |
