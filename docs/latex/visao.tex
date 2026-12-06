@@ -1,5 +1,5 @@
 \newcommand{\docnome}{Documento de Visão}
-\newcommand{\docversao}{1.4}
+\newcommand{\docversao}{1.5}
 \newcommand{\docdata}{05/12/2026}
 \input{base}
 
@@ -34,6 +34,7 @@
   31/10/2026 & 1.2 & Conferência com o sistema implementado e com o enunciado: registro das premissas adotadas (seção 3.2); Firebase nas restrições (seção 3.3); requisito, história e cenário do relatório de locações; ajuste do requisito de alteração de quadras, do cancelamento e do requisito de interface adaptável. \\ \hline
   03/12/2026 & 1.3 & Registro das mudanças aprovadas SM01 e SM02 (Documento de Tempo, seção 6.2): premissas de vários espaços, ingresso com QR Code, envio da confirmação pelo WhatsApp e layout para computador; requisitos RF20 e RF21; histórias 6 e 7; RNF02 reescrito; formato do código e motivo do bloqueio ajustados ao sistema. \\ \hline
   05/12/2026 & 1.4 & Registro da mudança aprovada SM03 (Documento de Tempo, seção 6.2): o proprietário cancela uma reserva informando o motivo, enviado ao cliente pelo WhatsApp; premissa do cancelamento ajustada; requisito RF22; história 8 e cenário de teste 5. \\ \hline
+  05/12/2026 & 1.5 & Inclusão das partes interessadas (seção 2.3): interesse, influência e como cada uma é envolvida no projeto. \\ \hline
 }
 
 \tableofcontents
@@ -67,6 +68,20 @@ O sistema busca facilitar o processo de agendamento e gerenciamento de quadras d
   afeta & os clientes e o proprietário do espaço \\ \hline
   o impacto é o seguinte & dificuldade para consultar horários disponíveis, organizar reservas e evitar conflitos de agendamento \\ \hline
   uma solução bem-sucedida seria & um sistema web que permita consultar horários, realizar reservas e gerenciar as quadras e os agendamentos \\ \hline
+\end{tabularx}
+
+\subsection{Partes Interessadas}
+
+As partes interessadas são as pessoas e organizações afetadas pelo projeto ou que influenciam o seu resultado. O plano de comunicações e a forma como a equipe se organizou estão no Relatório Consolidado.
+
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.8cm}|X|>{\raggedright\arraybackslash}p{1.9cm}|X|}
+  \hline
+  \textbf{Parte interessada} & \textbf{Interesse} & \textbf{Influência} & \textbf{Como é envolvida} \\ \hline
+  Professor da disciplina (Igor Muzetti Pereira) & Define o escopo, o prazo e os critérios de avaliação; patrocina e avalia o projeto & Alta & Enunciado, dúvidas em aula, entregas no Moodle e apresentação do protótipo funcional \\ \hline
+  Proprietário do espaço & Cadastrar as quadras, controlar os horários e ver as locações com os clientes identificados & Alta & Representado pelos requisitos RF10 a RF20 e RF22 e pelos cenários de teste 4 e 5; valida o fluxo de gestão na apresentação \\ \hline
+  Cliente & Reservar rápido, de preferência pelo celular, sem criar conta & Média & Representado pelos requisitos RF01 a RF09 e RF21, por RNF01 e RNF02 e pelos cenários de teste 1 a 3 \\ \hline
+  Equipe (Samuell e Gustavo) & Entregar o sistema e os documentos no prazo e com qualidade & Alta & Conversa diária pelo WhatsApp e pull requests revisados no GitHub \\ \hline
+  Google (Firebase) & Fornecer autenticação, banco de dados e hospedagem no plano gratuito & Média & Limites do plano gratuito (risco R6), acompanhados no console do Firebase \\ \hline
 \end{tabularx}
 
 \section{Visão Geral do Produto}
