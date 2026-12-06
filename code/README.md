@@ -10,7 +10,7 @@ Cliente (sem login):
 - escolher o dia (hoje e os próximos 6) e tocar nos horários livres de cada quadra;
 - reservar horários de 1 hora com nome completo e telefone (no máximo 2 por dia no mesmo espaço);
 - receber o ingresso com o código e o QR Code e mandar a confirmação pelo WhatsApp;
-- consultar a reserva pelo código e cancelar com um botão (o app pede confirmação).
+- consultar a reserva pelo código e cancelar com um botão; a confirmação é passar o rodo (com o teclado, Enter; com leitor de tela, um toque duplo).
 
 Proprietário (com login):
 
@@ -112,6 +112,8 @@ firebase deploy --only firestore:rules,firestore:indexes
 Depois abra `/admin/cadastro` no app para criar a conta e o espaço. O espaço só aparece para os clientes depois que o proprietário confirma o e-mail e toca em "Publicar espaço" na aba Quadras.
 
 ## Testes
+
+O passo a passo completo, com as versões das ferramentas e um roteiro de teste manual, está em [`docs/como-testar.md`](../docs/como-testar.md).
 
 ```bash
 dart format .
