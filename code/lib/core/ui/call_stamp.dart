@@ -38,7 +38,10 @@ class CallStamp extends StatelessWidget {
         child: label,
       );
     }
-    return _Slam(delay: delay, child: label);
+    // Numa camada própria: só o carimbo é redesenhado enquanto bate.
+    return RepaintBoundary(
+      child: _Slam(delay: delay, child: label),
+    );
   }
 }
 

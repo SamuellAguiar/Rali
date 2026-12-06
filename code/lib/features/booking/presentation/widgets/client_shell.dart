@@ -59,11 +59,12 @@ class ClientShell extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 32),
                 child: Row(
                   children: [
-                    // A sombra da marca acompanha o sol.
-                    SunSweep(
-                      staticHour: 16,
-                      builder: (context, hour) =>
-                          RaliWordmark(size: 28, hour: hour),
+                    // A sombra da marca acompanha o sol, numa camada própria.
+                    RepaintBoundary(
+                      child: SunSweep(
+                        builder: (context, hour) =>
+                            RaliWordmark(size: 28, hour: hour),
+                      ),
                     ),
                     const SizedBox(width: 32),
                     for (final (i, label) in _labels.indexed)

@@ -15,8 +15,10 @@ abstract final class RaliMotion {
   static const stamp = Duration(milliseconds: 700);
   static const stampDelay = Duration(milliseconds: 900);
 
-  /// O sol percorrendo o dia (7h, 18h e de volta) nos cartazes das quadras.
-  static const sunSweep = Duration(milliseconds: 14000);
+  /// O sol percorrendo o dia uma vez, das 7h até a hora de agora, nos
+  /// cartazes das quadras e na marca. Depois ele para: nada fica animando
+  /// sem uma ação da pessoa.
+  static const sunSweep = Duration(milliseconds: 3200);
 
   /// A sombra da rede indo até a hora escolhida.
   static const shadow = Duration(milliseconds: 600);

@@ -1,6 +1,7 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tennis_booking/app/theme/rali_motion.dart';
 import 'package:tennis_booking/core/ui/sun.dart';
 import 'package:tennis_booking/features/booking/data/firestore_booking_repository.dart';
 import 'package:tennis_booking/features/booking/domain/slot_ref.dart';
@@ -125,6 +126,84 @@ void main() {
       expect(find.text('Cancelada'), findsOneWidget);
       final booking = await db.collection('bookings').doc(code).get();
       expect(booking.data()!['status'], 'cancelled');
+    });
+  });
+
+  group('desempenho', () {
+    testWidgets('só o desenho da quadra anima, numa camada própria', (
+      tester,
+    ) async {
+      final app = await pumpApp(tester);
+      await app.go('/e/rali');
+
+      final ouro = find.ancestor(
+        of: find.text('Quadra Ouro'),
+        matching: find.byType(Stack),
+      );
+      final sun = find.descendant(
+        of: ouro.first,
+        matching: find.byType(SunSweep),
+      );
+      expect(sun, findsOneWidget);
+      // Os textos do cartão e os horários ficam fora do sol, que roda a cada
+      // quadro.
+      expect(
+        find.descendant(of: sun, matching: find.text('Quadra Ouro')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: sun,
+          matching: find.byKey(const ValueKey('slot-ouro-16')),
+        ),
+        findsNothing,
+      );
+      // E o sol tem uma camada de pintura só dele, sem o resto do cartão.
+      final camadas = find.ancestor(
+        of: sun,
+        matching: find.byType(RepaintBoundary),
+      );
+      final soDoSol = camadas.evaluate().where(
+        (e) => find
+            .descendant(
+              of: find.byElementPredicate((x) => x == e),
+              matching: find.text('Quadra Ouro'),
+            )
+            .evaluate()
+            .isEmpty,
+      );
+      expect(soDoSol, isNotEmpty);
+    });
+
+    Widget sunApp({required bool running}) => MaterialApp(
+      home: SunSweep(
+        running: running,
+        restHour: 15,
+        builder: (context, hour) => Text(hour.toStringAsFixed(2)),
+      ),
+    );
+
+    testWidgets('o sol anda uma vez até a hora de descanso e para', (
+      tester,
+    ) async {
+      await tester.pumpWidget(sunApp(running: true));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.binding.hasScheduledFrame, isTrue);
+
+      await tester.pump(RaliMotion.sunSweep);
+      await tester.pump();
+      expect(find.text('15.00'), findsOneWidget);
+      expect(
+        tester.binding.hasScheduledFrame,
+        isFalse,
+        reason: 'parado, o app não redesenha a tela à toa',
+      );
+    });
+
+    testWidgets('pausado, o sol para de pedir quadros', (tester) async {
+      await tester.pumpWidget(sunApp(running: false));
+      await tester.pump();
+      expect(tester.binding.hasScheduledFrame, isFalse);
     });
   });
 

@@ -83,23 +83,29 @@ class _TicketPageState extends ConsumerState<TicketPage>
                         top: MediaQuery.paddingOf(context).top + 12,
                         bottom: 12,
                       ),
+                      // A bola cai numa camada própria: o resto do ingresso
+                      // não é redesenhado a cada quadro.
                       child: ExcludeSemantics(
-                        child: AnimatedBuilder(
-                          animation: _drop,
-                          builder: (context, _) => Center(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxHeight: 240),
-                              child: AspectRatio(
-                                aspectRatio: (23.77 + 6) / (10.97 + 6),
-                                child: CustomPaint(
-                                  painter: SunCourtPainter(
-                                    ground: ground,
-                                    hour: 12.5,
-                                    shadowStrength: 0,
-                                    ball: first == null ? null : _drop.value,
-                                    markColor:
-                                        first?.surface.shade ??
-                                        RaliPisos.ouroSombra,
+                        child: RepaintBoundary(
+                          child: AnimatedBuilder(
+                            animation: _drop,
+                            builder: (context, _) => Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxHeight: 240,
+                                ),
+                                child: AspectRatio(
+                                  aspectRatio: (23.77 + 6) / (10.97 + 6),
+                                  child: CustomPaint(
+                                    painter: SunCourtPainter(
+                                      ground: ground,
+                                      hour: 12.5,
+                                      shadowStrength: 0,
+                                      ball: first == null ? null : _drop.value,
+                                      markColor:
+                                          first?.surface.shade ??
+                                          RaliPisos.ouroSombra,
+                                    ),
                                   ),
                                 ),
                               ),
