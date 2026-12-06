@@ -1,6 +1,6 @@
 # Rastreabilidade: requisitos x app
 
-Liga cada requisito do enunciado (`enunciado_tp_csi405_2026_2.pdf`) e do Documento de Visão v1.4 ao lugar no código (`code/`) e ao teste que o cobre. Os requisitos da Visão estão numerados de RF01 a RF22 e de RNF01 a RNF08.
+Liga cada requisito do enunciado (`enunciado_tp_csi405_2026_2.pdf`) e do Documento de Visão v1.5 ao lugar no código (`code/`) e ao teste que o cobre. Os requisitos da Visão estão numerados de RF01 a RF22 e de RNF01 a RNF08.
 
 A modelagem do banco (coleções, campos, integridade e regras de acesso) está em `docs/modelagem/`. Os testes do app ficam em `code/test/` e os das regras do Firestore em `code/tools/firestore_rules_test/rules.test.js`. Conferência de 05/12/2026: 158 testes do app e 55 das regras passam, com 93,1% das linhas cobertas.
 
@@ -19,8 +19,9 @@ A modelagem do banco (coleções, campos, integridade e regras de acesso) está 
 | Disponibiliza as quadras para agendamento | Atende | quadra ativa ou desativada | `admin_flow_test.dart` |
 | Consulta os agendamentos | Atende | `admin_bookings_page.dart`, agenda em `admin_day_page.dart` | `admin_flow_test.dart`, `bookings_view_test.dart` |
 | Relatório das locações de um período, com os clientes identificados | Atende | `admin_bookings_page.dart` (período livre e relatório), `booking_report.dart` (totais, clientes, por quadra, CSV) | `admin_flow_test.dart`, `booking_report_test.dart` |
-| Decisões extras registradas como premissas | Atende | Visão v1.4, seção 3.2 (inclui as mudanças SM01, SM02 e SM03) | - |
+| Decisões extras registradas como premissas | Atende | Visão v1.5, seção 3.2 (inclui as mudanças SM01, SM02 e SM03) | - |
 | Visão, requisitos, EAP, cronograma, riscos, qualidade e custos | Atende | `docs/TP_GPS_*.pdf`, fontes em `docs/latex/` | - |
+| Habilidades interpessoais, comunicações e partes interessadas | Atende | partes interessadas na Visão v1.5 (seção 2.3); plano de comunicações, organização da equipe, conflitos e confiança no Relatório Consolidado v1.3 | - |
 | Relatório consolidado com introdução, conclusão e link do repositório | Atende | `docs/TP_GPS_Relatorio_Consolidado.pdf` | - |
 
 ## 2. Documento de Visão
@@ -93,7 +94,7 @@ Revisão feita em 02/11/2026 nas regras do Firestore e na configuração do Host
 | Campos da reserva sem validação (`courtName`, `surface`, `createdAt`, data) | as regras conferem a quadra, o horário do servidor e a janela de dias | `rules.test.js` |
 | Motivo do bloqueio público | vai para `blockNotes`, que só o proprietário lê | `rules.test.js`, `admin_flow_test.dart` |
 | Espaço recém-criado aparecia na lista pública | o espaço nasce não publicado e só é publicado com e-mail confirmado | `rules.test.js`, `venue_flow_test.dart` |
-| Página podia ser aberta dentro de outro site | `X-Frame-Options`, `frame-ancestors`, `nosniff`, `Referrer-Policy` e `Permissions-Policy` no `firebase.json` | conferir no site publicado |
+| Página podia ser aberta dentro de outro site | `X-Frame-Options`, `frame-ancestors`, `nosniff`, `Referrer-Policy` e `Permissions-Policy` no `firebase.json` | conferido no site publicado em 05/12/2026: os cabeçalhos estão ativos |
 | Acesso automatizado à API com a chave web | App Check opcional (`--dart-define=RECAPTCHA_SITE_KEY`) | configuração no console |
 | Permissões do CI | `permissions: contents: read`, ações fixadas por hash e `firebase-tools` com versão fixa | `.github/workflows/ci.yml` |
 
@@ -101,10 +102,10 @@ Revisão feita em 02/11/2026 nas regras do Firestore e na configuração do Host
 
 | Documento | Versão | O que mudou na última versão |
 | --- | --- | --- |
-| Visão | 1.4 | mudança SM03: premissa do cancelamento, RF22, história 8 e cenário de teste 5 |
-| EAP | 1.2 | pacote 1.5.8 e RF22 (SM03); cancelamento pelo proprietário saiu do fora do escopo |
-| Tempo | 1.4 | mudança SM03, absorvida pela folga de P9; situação das atividades em 05/12/2026 |
-| Riscos | 1.3 | mudança SM03 sem risco novo; versão final publicada; situação dos riscos em 05/12/2026 |
-| Qualidade | 1.2 | metas com RF22 e o cenário 5 e terceira medição (05/12/2026) |
-| Custos | 1.3 | SM03 (4 h, R$ 160,00) absorvida pela folga de P9; linha de base e orçamento total inalterados (R$ 9.460,00) |
-| Relatório consolidado | 1.2 | mudança SM03 e versões novas dos documentos |
+| Visão | 1.5 | partes interessadas (seção 2.3) |
+| EAP | 1.3 | comunicação e partes interessadas no pacote 1.1.7 |
+| Tempo | 1.5 | situação das atividades depois da publicação da versão final |
+| Riscos | 1.4 | R1 medido no site publicado |
+| Qualidade | 1.3 | Q10 medido no site publicado, Q13 atingida e Q14 não medida (horas não apontadas) |
+| Custos | 1.4 | WhatsApp na lista de ferramentas; orçamento total inalterado (R$ 9.460,00) |
+| Relatório consolidado | 1.3 | comunicação, partes interessadas e equipe; duas lições novas |

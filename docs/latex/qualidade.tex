@@ -1,5 +1,5 @@
 \newcommand{\docnome}{Plano de Gerenciamento da Qualidade}
-\newcommand{\docversao}{1.2}
+\newcommand{\docversao}{1.3}
 \newcommand{\docdata}{05/12/2026}
 \input{base}
 
@@ -11,6 +11,7 @@
   31/10/2026 & 1.0 & Criação do documento: política, critérios e métricas, atividades de garantia e controle, tratamento de defeitos, critérios de aceite e resultados da primeira medição. \\ \hline
   03/12/2026 & 1.1 & Requisitos RF20 e RF21 nas metas; segunda medição das métricas (seções 4 e 11); risco R8 na relação com os riscos. \\ \hline
   05/12/2026 & 1.2 & Requisito RF22 e cenário de teste 5 (mudança SM03) nas metas; terceira medição (seções 4 e 12), depois da publicação da versão final. \\ \hline
+  05/12/2026 & 1.3 & Terceira medição completada (seções 4 e 12): desempenho medido no site publicado (Q10), prazo cumprido (Q13) e horas reais não apontadas (Q14). \\ \hline
 }
 
 \tableofcontents
@@ -39,7 +40,7 @@ O documento apresenta a política da qualidade, os papéis, a tabela de critéri
   \item \textbf{Qualidade do projeto:} cumprimento do prazo e dos custos, tratamento dos riscos e coerência da documentação.
 \end{itemize}
 
-Os requisitos de referência são RF01 a RF22 e RNF01 a RNF08 do Documento de Visão (v1.4).
+Os requisitos de referência são RF01 a RF22 e RNF01 a RNF08 do Documento de Visão (v1.5).
 
 \section{Papéis e Responsabilidades}
 
@@ -75,12 +76,12 @@ As metas valem para a versão que será entregue. A coluna \emph{Medição em 05
   Q7 & Formatação e compilação & \texttt{dart format} sem alterações; \texttt{flutter build web --release} sem erro & Ambos verdes & Verdes \\ \hline
   Q8 & Segurança de acesso & Telas administrativas inacessíveis sem login, e escrita só para o proprietário, nos testes das regras & 100\% dos testes & Atende \\ \hline
   Q9 & Usabilidade & Passos até concluir uma reserva; tempo para um usuário novo reservar, com pelo menos 3 pessoas & $\leq$ 4 passos; $\leq$ 2 min & 3 passos no computador (horário, dados, ingresso) e 4 no celular (horário, continuar, dados, ingresso); tempo a medir \\ \hline
-  Q10 & Desempenho & Tempo para mostrar os horários de uma data na versão publicada, em conexão comum (risco R1) & $\leq$ 2 s & A medir \\ \hline
+  Q10 & Desempenho & Tempo para mostrar os horários de uma data na versão publicada, em conexão comum (risco R1) & $\leq$ 2 s & 1,6 a 1,9 s ao abrir o app e 0,1 s ao trocar de dia (site publicado, Chrome, largura de celular) \\ \hline
   Q11 & Acessibilidade e responsividade & Uso nas larguras de smartphone, tablet e computador; contraste do texto e alvos de toque & Sem quebra de layout; contraste $\geq$ 4,5:1 & Sem quebra nas larguras de 390, 820 e 1440 pixels (testes automatizados); aparelho real a fazer \\ \hline
   Q12 & Disponibilidade da versão publicada & Teste de fumaça (consultar, reservar e cancelar) após cada publicação & 100\% passam & Versão final publicada em 05/12/2026; o site abre e lê o banco real; falta o teste de fumaça completo no celular \\ \hline
   \multicolumn{5}{|l|}{\textbf{Projeto}} \\ \hline
-  Q13 & Prazo & Atraso de atividade do caminho crítico (Documento de Tempo) & $\leq$ 1 dia; total $\leq$ 30 dias & A registrar no acompanhamento do cronograma \\ \hline
-  Q14 & Custos & Desvio do custo real em relação ao planejado por atividade (Documento de Custos) & $\leq$ 10\% & A registrar (horas reais) \\ \hline
+  Q13 & Prazo & Atraso de atividade do caminho crítico (Documento de Tempo) & $\leq$ 1 dia; total $\leq$ 30 dias & Entrega em 06/12/2026, dentro dos 30 dias; as mudanças usaram a reserva de contingência e a folga de P9 \\ \hline
+  Q14 & Custos & Desvio do custo real em relação ao planejado por atividade (Documento de Custos) & $\leq$ 10\% & Não medido: as horas reais não foram apontadas \\ \hline
   Q15 & Riscos & Riscos de grau alto com mitigação executada (Documento de Riscos) & 4 de 4 (R2 a R5) & 2 de 4 executadas (R2, R3); R4 e R5 em andamento \\ \hline
   Q16 & Coerência da documentação & Números, IDs e versões iguais entre os documentos, conferidos pela matriz de rastreabilidade & 0 divergências & 0 divergências após a conferência de 03/12/2026 \\ \hline
   \caption{Critérios, métricas e metas de qualidade}
@@ -185,7 +186,9 @@ As pendências entram em P8 e P9. A próxima medição deve ocorrer ao fim de P8
 \begin{itemize}
   \item \textbf{Atingidas:} Q1 a Q8 e Q16, agora com RF22 e o cenário de teste 5 da mudança SM03: 158 testes do aplicativo e 55 testes das regras passam, com 93,1\% de cobertura.
   \item \textbf{Acessibilidade das animações:} a abertura, a sombra da hora escolhida, os carimbos e o rodo respeitam a opção de reduzir movimento do sistema e não acrescentam passos ao fluxo; o rodo também funciona com o teclado e com o leitor de tela.
-  \item \textbf{A medir:} Q9 (tempo de um usuário novo), Q10 (desempenho na versão publicada), Q13 (atrasos) e Q14 (horas reais).
+  \item \textbf{Atingidas também:} Q10, com 1,6 a 1,9 s para mostrar os horários ao abrir o app e 0,1 s ao trocar de dia, medidos no site publicado; e Q13, com a entrega dentro do prazo.
+  \item \textbf{Não medida:} Q14, porque a equipe não apontou as horas reais de trabalho (lição registrada no Relatório Consolidado).
+  \item \textbf{A medir:} Q9 (tempo de um usuário novo, com pelo menos 3 pessoas).
   \item \textbf{Parcial:} Q11 (falta o aparelho real), Q12 (versão final publicada em 05/12/2026; falta o teste de fumaça completo no celular) e Q15 (R4 e R5 em andamento).
 \end{itemize}
 
