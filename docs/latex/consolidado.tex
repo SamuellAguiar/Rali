@@ -2,119 +2,475 @@
 \newcommand{\docversao}{1.4}
 \newcommand{\docdata}{05/12/2026}
 \input{base}
-\usepackage{pdfpages}
+\usepackage{xltabular}
 
-% Inclui um documento já gerado, com entrada no sumário.
-\newcommand{\incluir}[2]{%
-  \cleardoublepage
-  \phantomsection
-  \addcontentsline{toc}{subsection}{#1}%
-  \includepdf[pages=-,pagecommand={}]{#2}%
+% Cada artefato tem uma seção própria. Os documentos completos, com o
+% histórico de revisão, continuam em docs/ (visao.tex, eap.tex, ...).
+% Tabelas curtas usam tabularx, que não se parte; as longas usam xltabular,
+% que segue na página seguinte repetindo o cabeçalho.
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.3cm}
+
+% Sumário compacto: sem o espaço extra antes de cada seção.
+\makeatletter
+\renewcommand*\l@section[2]{%
+  \addpenalty\@secpenalty
+  \addvspace{0.2em}%
+  \setlength\@tempdima{1.5em}%
+  \begingroup
+    \parindent\z@ \rightskip\@pnumwidth \parfillskip -\@pnumwidth
+    \leavevmode\bfseries
+    \advance\leftskip\@tempdima \hskip -\leftskip
+    #1\nobreak\hfil\nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+  \endgroup}
+\makeatother
+\renewcommand{\arraystretch}{1.2}
+\setlength{\parskip}{0.45em}
+\setcounter{tocdepth}{1}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\setlength{\LTpre}{0.3em}
+\setlength{\LTpost}{0.3em}
+
+% Diagrama da EAP (mesmo desenho do documento da EAP, ajustado à largura).
+\tikzset{
+  raiz/.style={draw, thick, rounded corners=3pt, fill=black!8, minimum width=9cm, minimum height=0.9cm, align=center, font=\small\bfseries},
+  entrega/.style={draw, rounded corners=2pt, fill=black!4, text width=3.9cm, minimum height=1.2cm, align=left, font=\footnotesize\bfseries},
+  pacotes/.style={draw, rounded corners=2pt, text width=10.6cm, minimum height=1.2cm, align=left, font=\scriptsize},
 }
+\newcommand{\linha}[3]{%
+  \node[entrega, anchor=west] (e#1) at (0.4,-#1*1.55) {#2};
+  \node[pacotes, anchor=west] at ($(e#1.east)+(0.2,0)$) {#3};
+  \draw (0,-#1*1.55) -- (e#1.west);
+}
+
+% Barra do gráfico de Gantt: \barra{linha}{primeiro dia}{último dia}{estilo}
+\newcommand{\barra}[4]{\draw[#4] (#2-1,-#1-0.32) rectangle (#3,-#1+0.32);}
 
 \begin{document}
 
 \capa
 
 \tableofcontents
-\newpage
 
 \titulodoc
 
 \section{Introdução}
 
-Este trabalho aplica conceitos de gerência de projetos de software, segundo o Guia PMBOK, ao planejamento de um sistema web para o agendamento de quadras de tênis, no contexto da disciplina CSI405 (UFOP, 2026/2). O sistema, chamado \textbf{Rali}, é desenvolvido em Flutter, com o Firebase como serviço de dados, autenticação e hospedagem.
+Este trabalho aplica os conceitos de gerência de projetos do Guia PMBOK ao planejamento e ao desenvolvimento do \textbf{Rali}, um sistema web de agendamento de quadras de tênis, na disciplina CSI405 (UFOP, 2026/2). O sistema foi feito em Flutter, com o Firebase para os dados, a autenticação e a hospedagem, e está publicado em \appurl.
 
-O sistema tem dois tipos de usuário. O \emph{cliente} consulta as quadras e os horários, reserva um horário de uma hora (no máximo dois por dia) informando nome completo e telefone, sem criar conta, e pode consultar e cancelar a reserva pelo código recebido. O \emph{proprietário} entra com login, cadastra e gerencia as quadras, bloqueia horários, consulta os agendamentos, cancela uma reserva explicando o motivo ao cliente pelo WhatsApp e gera relatórios das locações de um período, com os clientes identificados.
+O sistema tem dois tipos de usuário. O \emph{cliente} consulta as quadras e os horários livres e reserva até dois horários de uma hora por dia, informando nome completo e telefone, sem criar conta; com o código da reserva, ele consulta e cancela. O \emph{proprietário} entra com login, gerencia as quadras e os bloqueios de horário, acompanha os agendamentos, gera o relatório das locações de um período e pode cancelar uma reserva explicando o motivo ao cliente pelo WhatsApp.
 
-Para além dos artefatos de planejamento, o grupo construiu o protótipo funcional, publicado em \appurl, cujo código-fonte está no repositório \repositorio. Os artefatos foram conferidos contra o sistema, e a matriz de rastreabilidade (\texttt{docs/rastreabilidade.md}) liga cada requisito ao código e ao teste que o cobre.
+Este relatório reúne os artefatos pedidos no enunciado. Cada um também existe como documento completo, com histórico de revisão, na pasta \texttt{docs/} do repositório:
 
-\subsection{Equipe e Premissas Gerais}
+{\small
+\noindent\begin{tabularx}{\textwidth}{|L{5.2cm}|C{1.3cm}|Y|C{1.3cm}|}
+  \hline
+  \textbf{Artefato do enunciado} & \textbf{Seção} & \textbf{Documento completo} & \textbf{Versão} \\ \hline
+  Documento de visão & 2 & \texttt{TP\_GPS\_Visao.pdf} (seções 1 a 3) & 1.5 \\ \hline
+  Documento de requisitos & 3 & \texttt{TP\_GPS\_Visao.pdf} (seções 4 e 5) & 1.5 \\ \hline
+  Estrutura Analítica do Projeto & 4 & \texttt{TP\_GPS\_EAP.pdf} & 1.3 \\ \hline
+  Cronograma & 5 & \texttt{TP\_GPS\_Tempo.pdf} & 1.6 \\ \hline
+  Plano de gerenciamento de riscos & 6 & \texttt{TP\_GPS\_Risco.pdf} & 1.5 \\ \hline
+  Plano de gerenciamento da qualidade & 7 & \texttt{TP\_GPS\_Qualidade.pdf} & 1.4 \\ \hline
+  Planilha de custos & 8 & \texttt{TP\_GPS\_Custos.pdf} & 1.4 \\ \hline
+\end{tabularx}\par}
 
-A equipe é formada por Samuell Carlos de Oliveira Aguiar (21.2.8025) e Gustavo Gomes Rolim (21.2.8031). As decisões que o enunciado deixou em aberto foram registradas como premissas na seção 3.2 do Documento de Visão: o cliente é identificado pelo telefone, o funcionamento é das 07h às 22h, as reservas valem até 7 dias à frente, o código tem o formato \texttt{TN-XXXX-XXXX-XXXX-XXXX} e serve ao cliente para consultar e cancelar a reserva. As mudanças aprovadas durante o projeto (vários espaços, ingresso com QR Code, envio pelo WhatsApp, layout para computador e cancelamento pelo proprietário com o motivo) também foram registradas como premissas na Visão v1.5.
+Os artefatos são coerentes entre si: a EAP decompõe o escopo da Visão; o cronograma (P1 a P9) agrupa os pacotes da EAP; os custos saem das durações e dos responsáveis do cronograma; e os planos de riscos e de qualidade consideram o escopo, o prazo e o custo. A matriz de rastreabilidade (\texttt{docs/rastreabilidade.md}) liga cada requisito ao código e ao teste que o cobre.
 
-\section{Artefatos}
+\textbf{Equipe:} Samuell Carlos de Oliveira Aguiar (21.2.8025) e Gustavo Gomes Rolim (21.2.8031). \textbf{Repositório:} \repositorio.
 
-\begin{table}[h]
-  \centering
-  \begin{tabularx}{\textwidth}{|l|X|c|}
-    \hline
-    \textbf{Artefato do enunciado} & \textbf{Documento} & \textbf{Versão} \\ \hline
-    Documento de visão e de requisitos & Documento de Visão (seções 1 a 3: visão; seções 4 e 5: requisitos funcionais e não funcionais, histórias e cenários de teste) & 1.5 \\ \hline
-    Estrutura Analítica do Projeto & Estrutura Analítica do Projeto (EAP) & 1.3 \\ \hline
-    Cronograma & Documento de Tempo & 1.6 \\ \hline
-    Plano de gerenciamento de riscos & Documento de Riscos & 1.5 \\ \hline
-    Plano de gerenciamento da qualidade & Plano de Gerenciamento da Qualidade & 1.4 \\ \hline
-    Planilha de custos & Documento de Custos & 1.4 \\ \hline
-  \end{tabularx}
-  \caption{Artefatos incluídos neste relatório}
-\end{table}
+\section{Documento de Visão}
 
-Os documentos são coerentes entre si: a EAP decompõe o escopo da Visão em entregas; o cronograma (P1 a P9) agrupa os pacotes da EAP, com 27 dias de execução e 3 de contingência; os custos derivam das durações e dos responsáveis do cronograma (208 horas e \rs{8.320,00} de pessoal, \rs{9.460,00} no total com infraestrutura e reservas); o plano de riscos considera escopo, prazo e custo; e o plano de qualidade define as metas verificadas nos testes do sistema. As três mudanças de escopo aprovadas (SM01 a SM03) passaram pelo controle de mudanças: SM01 e SM02 consumiram as 24 horas da reserva de contingência, e as 4 horas de SM03 foram absorvidas pela folga da atividade P9, sem alterar o prazo nem o orçamento total.
+\subsection{Propósito}
 
-\incluir{Documento de Visão}{../TP_GPS_Visao.pdf}
-\incluir{Estrutura Analítica do Projeto (EAP)}{../TP_GPS_EAP.pdf}
-\incluir{Documento de Tempo}{../TP_GPS_Tempo.pdf}
-\incluir{Documento de Riscos}{../TP_GPS_Risco.pdf}
-\incluir{Plano de Gerenciamento da Qualidade}{../TP_GPS_Qualidade.pdf}
-\incluir{Documento de Custos}{../TP_GPS_Custos.pdf}
+O Rali organiza o agendamento das quadras de um espaço de tênis: o cliente vê os horários livres e reserva sozinho, e o proprietário controla as quadras e as reservas num só lugar.
 
-\cleardoublepage
+{\small
+\noindent\begin{tabularx}{\textwidth}{|L{4.2cm}|Y|}
+  \hline
+  O problema de & dificuldade no controle e na organização dos agendamentos das quadras \\ \hline
+  afeta & os clientes e o proprietário do espaço \\ \hline
+  cujo impacto é & dificuldade para consultar horários livres, organizar as reservas e evitar conflitos de agendamento \\ \hline
+  uma boa solução seria & um sistema web para consultar horários, reservar e gerenciar as quadras e os agendamentos \\ \hline
+\end{tabularx}\par}
+
+\subsection{Usuários e Partes Interessadas}
+
+{\small
+\noindent\begin{tabularx}{\textwidth}{|L{3.0cm}|Y|C{1.8cm}|Y|}
+  \hline
+  \textbf{Parte interessada} & \textbf{Necessidade ou interesse} & \textbf{Influência} & \textbf{Como é envolvida} \\ \hline
+  Cliente & Reservar rápido, de preferência pelo celular, sem criar conta & Média & Requisitos RF01 a RF09 e RF21, RNF01 e RNF02; cenários de teste 1 a 3 \\ \hline
+  Proprietário do espaço & Cadastrar as quadras, controlar os horários e ver as locações com os clientes identificados & Alta & Requisitos RF10 a RF20 e RF22; cenários de teste 4 e 5; valida a gestão na apresentação \\ \hline
+  Professor (Igor Muzetti Pereira) & Define o escopo, o prazo e os critérios de avaliação & Alta & Enunciado, dúvidas em aula, entregas no Moodle e apresentação \\ \hline
+  Equipe & Entregar o sistema e os documentos no prazo e com qualidade & Alta & Conversa diária pelo WhatsApp e pull requests revisados no GitHub \\ \hline
+  Google (Firebase) & Fornecer autenticação, banco e hospedagem no plano gratuito & Média & Limites do plano gratuito (risco R6) \\ \hline
+\end{tabularx}\par}
+
+\subsection{Funcionalidades de Alto Nível}
+
+\begin{itemize}[itemsep=0.2em]
+  \item \textbf{Cliente:} escolhe o espaço, vê as quadras e os horários livres dos próximos 7 dias, reserva até 2 horários por dia sem criar conta, recebe um ingresso com código e QR Code, envia a confirmação pelo WhatsApp e consulta ou cancela a reserva pelo código.
+  \item \textbf{Proprietário:} cria a conta e o espaço, entra com login, cadastra e edita as quadras, bloqueia horários, vê a agenda e o resumo do dia, filtra as reservas, gera o relatório de um período e cancela reservas com o motivo enviado pelo WhatsApp.
+\end{itemize}
+
+\subsection{Premissas e Restrições}
+
+Além das regras do enunciado, o grupo adotou as premissas abaixo, implementadas no sistema:
+
+\begin{itemize}[itemsep=0.2em]
+  \item O cliente é identificado pelo \textbf{telefone}; o limite de 2 reservas por dia vale por telefone, por data e por espaço.
+  \item As quadras funcionam das 07h às 22h (o último horário começa às 21h), e as reservas valem para até 7 dias à frente, contando o dia atual.
+  \item O código da reserva tem o formato \texttt{TN-XXXX-XXXX-XXXX-XXXX} (80 bits, para não ser adivinhado) e serve ao cliente como senha para consultar e cancelar.
+  \item O cancelamento, pelo cliente ou pelo proprietário (com o motivo, mudança SM03), devolve o horário e o contador diário do cliente.
+  \item Um bloqueio cobre de 1 a 3 horas seguidas, com um motivo opcional que só o proprietário vê, e não vale sobre um horário já reservado.
+  \item O relatório é a lista das reservas ativas de um período livre, com totais, clientes identificados e cópia em planilha (CSV); as canceladas são contadas à parte.
+  \item Cada proprietário cria a conta e um espaço, que só aparece aos clientes depois que o e-mail é confirmado (mudança SM01).
+  \item O WhatsApp é aberto com a mensagem pronta e quem envia é o próprio usuário, sem servidor de mensagens. O único e-mail do sistema é a confirmação da conta do proprietário.
+  \item A interface é feita primeiro para o celular e tem um layout próprio a partir de 900 pixels de largura (mudança SM02).
+\end{itemize}
+
+\textbf{Restrições:} aplicação web em Flutter; Firebase (Authentication, Firestore e Hosting) no plano gratuito, sem Cloud Functions; reservas de uma hora, no máximo duas por dia; equipe de dois integrantes; entrega até 06/12/2026.
+
+\section{Documento de Requisitos}
+
+\subsection{Requisitos Funcionais}
+
+O sistema deverá:
+
+{\small
+\begin{xltabular}{\textwidth}{|L{1.1cm}|Y|}
+  \hline
+  \textbf{ID} & \textbf{Requisito} \\ \hline
+  \endhead
+  RF01 & Permitir que o cliente visualize as quadras disponíveis para agendamento. \\ \hline
+  RF02 & Ter uma rota pública para os clientes e uma rota privada para o proprietário. \\ \hline
+  RF03 & Permitir que o cliente selecione uma data e consulte os horários disponíveis de cada quadra. \\ \hline
+  RF04 & Permitir que o cliente reserve uma quadra por uma hora, informando nome completo e telefone. \\ \hline
+  RF05 & Verificar, antes de concluir a reserva, se a quadra continua disponível no horário escolhido. \\ \hline
+  RF06 & Impedir que um mesmo cliente faça mais de 2 agendamentos no mesmo dia. \\ \hline
+  RF07 & Gerar um código único para cada reserva. \\ \hline
+  RF08 & Permitir consultar uma reserva pelo código. \\ \hline
+  RF09 & Permitir que o cliente cancele uma reserva pelo código. \\ \hline
+  RF10 & Permitir que o proprietário faça login para acessar a área administrativa. \\ \hline
+  RF11 & Permitir que o proprietário cadastre novas quadras. \\ \hline
+  RF12 & Permitir que o proprietário ative ou desative uma quadra para novos agendamentos. \\ \hline
+  RF13 & Permitir que o proprietário altere o nome e o piso de uma quadra. \\ \hline
+  RF14 & Permitir que o proprietário bloqueie horários de uma quadra. \\ \hline
+  RF15 & Permitir que o proprietário visualize os agendamentos realizados. \\ \hline
+  RF16 & Permitir filtrar os agendamentos por período, quadra, cliente e status. \\ \hline
+  RF17 & Mostrar ao proprietário o cliente, o telefone, a quadra, a data, o horário, o código e o status de uma reserva. \\ \hline
+  RF18 & Mostrar ao proprietário um resumo com as reservas do dia, as próximas reservas e a utilização das quadras. \\ \hline
+  RF19 & Gerar o relatório das locações de um período informado pelo proprietário, identificando os clientes. \\ \hline
+  RF20 & Permitir que um proprietário crie a conta e o espaço, publique o espaço depois de confirmar o e-mail e administre somente o próprio espaço (SM01). \\ \hline
+  RF21 & Apresentar ao cliente, após a reserva, um ingresso com o código e um QR Code e permitir enviar a confirmação pelo WhatsApp (SM01). \\ \hline
+  RF22 & Permitir que o proprietário cancele uma reserva ativa do seu espaço informando o motivo, enviado ao cliente pelo WhatsApp (SM03). \\ \hline
+\end{xltabular}}
+
+\subsection{Requisitos Não Funcionais}
+
+{\small
+\noindent\begin{tabularx}{\textwidth}{|L{1.1cm}|Y|}
+  \hline
+  \textbf{ID} & \textbf{Requisito} \\ \hline
+  RNF01 & Interface simples: consultar e reservar sem treinamento prévio. \\ \hline
+  RNF02 & Interface responsiva, feita primeiro para o celular, com layout próprio para tablet e computador e sem quebra de layout. \\ \hline
+  RNF03 & Funcionalidades administrativas acessíveis somente a usuários autenticados. \\ \hline
+  RNF04 & Todos os dados recebidos validados antes de serem processados ou armazenados. \\ \hline
+  RNF05 & Uma quadra nunca tem dois agendamentos ativos na mesma data e horário. \\ \hline
+  RNF06 & Quadras, horários, bloqueios e agendamentos continuam gravados depois que a aplicação é fechada. \\ \hline
+  RNF07 & A reserva só é considerada concluída depois de gravada com sucesso no banco de dados. \\ \hline
+  RNF08 & Consistência de componentes, tipografia, espaçamento, botões, formulários e mensagens em todas as telas. \\ \hline
+\end{tabularx}\par}
+
+\subsection{Histórias de Usuário e Cenários de Teste}
+
+{\small
+\noindent\begin{tabularx}{\textwidth}{|C{0.6cm}|L{2.2cm}|Y|Y|}
+  \hline
+  \textbf{Nº} & \textbf{Como um} & \textbf{Eu quero} & \textbf{Para} \\ \hline
+  1 & cliente & consultar as quadras e os horários disponíveis & escolher um horário e reservar \\ \hline
+  2 & cliente & agendar uma quadra & garantir um horário disponível \\ \hline
+  3 & proprietário & cadastrar e gerenciar as quadras & controlar quais quadras ficam disponíveis \\ \hline
+  4 & proprietário & consultar os agendamentos & acompanhar as reservas das quadras \\ \hline
+  5 & proprietário & gerar o relatório das locações de um período, com os clientes & acompanhar o uso das quadras e saber quem as usou \\ \hline
+  6 & proprietário & criar a minha conta e o meu espaço & oferecer as minhas quadras sem depender de outra pessoa \\ \hline
+  7 & cliente & receber o ingresso com o código e o QR Code e enviá-lo pelo WhatsApp & guardar a reserva e consultá-la depois \\ \hline
+  8 & proprietário & cancelar uma reserva e explicar o motivo pelo WhatsApp & liberar o horário sem deixar o cliente sem resposta \\ \hline
+\end{tabularx}\par}
+
+{\small
+\noindent\begin{tabularx}{\textwidth}{|C{0.6cm}|Y|Y|Y|}
+  \hline
+  \textbf{Nº} & \textbf{Dado que} & \textbf{Quando} & \textbf{Então} \\ \hline
+  1 & existe uma quadra livre no horário escolhido & o cliente informa os dados e confirma & a reserva é registrada com um código único \\ \hline
+  2 & a quadra já tem uma reserva no horário & outro cliente tenta reservar o mesmo horário & a reserva é impedida, com o aviso de que o horário não está disponível \\ \hline
+  3 & o cliente já tem 2 reservas no dia & ele tenta uma terceira & a reserva é impedida, com o aviso de que o limite diário foi atingido \\ \hline
+  4 & existem locações em datas diferentes & o proprietário informa um período no relatório & aparecem só as locações do período, com os clientes, e o relatório pode ser copiado para uma planilha \\ \hline
+  5 & existe uma reserva ativa no espaço & o proprietário a cancela informando o motivo & o horário e o limite diário são liberados, e o WhatsApp abre com o motivo para o telefone do cliente \\ \hline
+\end{tabularx}\par}
+
+\section{Estrutura Analítica do Projeto (EAP)}
+
+A EAP (Figura 1) é organizada por entregas, em três níveis: o projeto, as oito entregas e os pacotes de trabalho. Ela cobre o escopo do produto (RF01 a RF22 e RNF01 a RNF08) e o do projeto (os documentos e a entrega no Moodle).
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[raiz] (r) at (7.8,0) {1 \ Sistema de agendamento de quadras (Rali)};
+  \draw (r.south) -- (7.8,-0.6) -- (0,-0.6) -- (0,-8*1.55);
+  \linha{1}{1.1 Gerenciamento do projeto}{1.1.1 Visão e requisitos \quad 1.1.2 EAP \quad 1.1.3 Cronograma \quad 1.1.4 Plano de riscos \quad 1.1.5 Plano de qualidade \quad 1.1.6 Planilha de custos \quad 1.1.7 Acompanhamento, comunicação e controle de mudanças \quad 1.1.8 Relatório e entrega}
+  \linha{2}{1.2 Protótipo e design}{1.2.1 Identidade visual \quad 1.2.2 Telas do cliente \quad 1.2.3 Telas do proprietário \quad 1.2.4 Protótipo navegável e documentação}
+  \linha{3}{1.3 Dados e regras de negócio}{1.3.1 Modelo de dados \quad 1.3.2 Regras de reserva \quad 1.3.3 Geração e consulta do código \quad 1.3.4 Regras de segurança do Firestore \quad 1.3.5 Projeto Firebase (Authentication, Firestore e Hosting)}
+  \linha{4}{1.4 Área do cliente}{1.4.1 Consulta de quadras e horários \quad 1.4.2 Reserva com validação e confirmação \quad 1.4.3 Consulta pelo código (ingresso) \quad 1.4.4 Cancelamento pelo código \quad 1.4.5 Ingresso com QR Code e envio pelo WhatsApp \quad 1.4.6 Layout para celular e computador}
+  \linha{5}{1.5 Área do proprietário}{1.5.1 Login e rota privada \quad 1.5.2 Gestão de quadras \quad 1.5.3 Bloqueio de horários \quad 1.5.4 Consulta e filtros de agendamentos \quad 1.5.5 Relatório de locações por período \quad 1.5.6 Resumo do dia \quad 1.5.7 Cadastro de proprietários e espaços \quad 1.5.8 Cancelamento com aviso pelo WhatsApp}
+  \linha{6}{1.6 Integração e publicação}{1.6.1 Navegação e rotas pública e privada \quad 1.6.2 Integração com o Firebase \quad 1.6.3 Publicação (Hosting) e integração contínua}
+  \linha{7}{1.7 Testes e qualidade}{1.7.1 Testes automatizados do aplicativo \quad 1.7.2 Testes das regras do Firestore \quad 1.7.3 Análise estática e formatação \quad 1.7.4 Testes de aceitação e em aparelhos reais}
+  \linha{8}{1.8 Correções e entrega final}{1.8.1 Correção de defeitos \quad 1.8.2 Versão final publicada \quad 1.8.3 Apresentação do protótipo funcional}
+\end{tikzpicture}
+\caption{Diagrama da EAP}
+\end{figure}
+
+\textbf{Dicionário das entregas.} As horas e os responsáveis são os mesmos do cronograma e dos custos.
+
+{\small
+\begin{xltabular}{\textwidth}{|L{3.4cm}|Y|C{1.3cm}|C{1.5cm}|C{1.2cm}|}
+  \hline
+  \textbf{Entrega} & \textbf{Critério de aceite} & \textbf{Ativ.} & \textbf{Resp.} & \textbf{Horas} \\ \hline
+  \endhead
+  1.1 Gerenciamento do projeto & Documentos coerentes entre si (mesmos IDs e números), em PDF, na versão vigente; relatório com introdução, conclusão e link do repositório & P1, P2 & Ambos & 48 \\ \hline
+  1.2 Protótipo e design & Telas das duas áreas e fluxo de reserva no Figma, com imagens em \texttt{docs/prototipo/} & P3 & Samuell & 16 \\ \hline
+  1.3 Dados e regras & Nenhuma reserva duplicada; terceiro agendamento no dia recusado; regras de segurança testadas no emulador; modelo em \texttt{docs/modelagem/} & P4 & Gustavo & 20 \\ \hline
+  1.4 Área do cliente & RF01, RF03 a RF09 e RF21 atendidos; cenários 1 a 3 passam; sem quebra de layout no celular, no tablet e no computador & P5 & Samuell & 28 \\ \hline
+  1.5 Área do proprietário & RF10 a RF20 e RF22 atendidos; nada acessível sem login; cada proprietário só vê o próprio espaço; cenários 4 e 5 passam & P6 & Gustavo & 24 \\ \hline
+  1.6 Integração e publicação & Aplicativo publicado no Firebase Hosting, ligado ao projeto Firebase, com a integração contínua verde & P7 & Ambos & 24 \\ \hline
+  1.7 Testes e qualidade & Metas do Plano de Qualidade atingidas (seção 7) & P8 & Ambos & 32 \\ \hline
+  1.8 Correções e entrega & Nenhum defeito crítico ou maior aberto; versão final publicada; \texttt{.zip} no Moodle até 06/12/2026 & P9 & Ambos & 16 \\ \hline
+  \multicolumn{4}{|l|}{\textbf{Total}} & \textbf{208} \\ \hline
+\end{xltabular}}
+
+\textbf{Fora do escopo:} pagamento e preço das quadras, integração com aplicações externas (como o LetzPlay), notificações automáticas, aplicativo nativo e verificação do limite diário em servidor próprio (risco R7). Esses itens só entram por solicitação de mudança (seção 5.3).
+
+\section{Cronograma}
+
+O cronograma é contado em dias de trabalho, com 4 horas por integrante em cada dia: 27 dias de execução e 3 de reserva de contingência, 30 no total. Para entregar até 06/12/2026, o Dia 1 precisava cair até 07/11/2026 contando todos os dias, ou até 26/10/2026 contando só de segunda a sexta.
+
+\subsection{Atividades, Dependências, Durações e Responsáveis}
+
+{\small
+\noindent\begin{tabularx}{\textwidth}{|C{0.7cm}|Y|L{2.0cm}|C{0.9cm}|C{1.5cm}|C{1.5cm}|C{1.6cm}|}
+  \hline
+  \textbf{ID} & \textbf{Atividade} & \textbf{EAP} & \textbf{Dias} & \textbf{Predec.} & \textbf{Resp.} & \textbf{Período} \\ \hline
+  P1 & Planejamento inicial & 1.1.2 a 1.1.7 & 3 & - & Ambos & 1 a 3 \\ \hline
+  P2 & Revisão dos requisitos & 1.1.1 & 3 & P1 & Ambos & 4 a 6 \\ \hline
+  P3 & Protótipo das telas & 1.2 & 4 & P2 & Samuell & 7 a 10 \\ \hline
+  P4 & Estrutura de dados e regras principais & 1.3 & 5 & P2 & Gustavo & 7 a 11 \\ \hline
+  P5 & Desenvolvimento da área do cliente & 1.4 & 7 & P3 e P4 & Samuell & 12 a 18 \\ \hline
+  P6 & Desenvolvimento da área administrativa & 1.5 & 6 & P3 e P4 & Gustavo & 12 a 17 \\ \hline
+  P7 & Integração do sistema & 1.6 & 3 & P5 e P6 & Ambos & 19 a 21 \\ \hline
+  P8 & Testes do sistema & 1.7 & 4 & P7 & Ambos & 22 a 25 \\ \hline
+  P9 & Correções e versão final & 1.8 e 1.1.8 & 2 & P8 & Ambos & 26 e 27 \\ \hline
+  - & Reserva de contingência & - & 3 & - & Ambos & 28 a 30 \\ \hline
+\end{tabularx}\par}
+
+\textbf{Caminho crítico:} P1 $\rightarrow$ P2 $\rightarrow$ P4 $\rightarrow$ P5 $\rightarrow$ P7 $\rightarrow$ P8 $\rightarrow$ P9, com $3+3+5+7+3+4+2 = 27$ dias. P3 e P6 têm um dia de folga cada, porque correm em paralelo com P4 e P5. A Figura 2 mostra as atividades no tempo.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=0.4cm,y=0.5cm, font=\scriptsize]
+  \foreach \d in {0,5,...,30} \draw[black!15] (\d,0.3) -- (\d,-10.5);
+  \foreach \d in {1,5,10,15,20,25,30} \node at (\d-0.5,0.75) {\d};
+  \node[anchor=east] at (-0.3,0.75) {\textbf{Dia}};
+  \foreach \i/\t in {1/P1 Planejamento inicial, 2/P2 Revisão dos requisitos, 3/P3 Protótipo das telas, 4/P4 Dados e regras, 5/P5 Área do cliente, 6/P6 Área administrativa, 7/P7 Integração, 8/P8 Testes, 9/P9 Correções e versão final, 10/Reserva de contingência}
+    \node[anchor=east] at (-0.3,-\i) {\t};
+  \barra{1}{1}{3}{fill=black!65}
+  \barra{2}{4}{6}{fill=black!65}
+  \barra{3}{7}{10}{fill=black!22}
+  \barra{4}{7}{11}{fill=black!65}
+  \barra{5}{12}{18}{fill=black!65}
+  \barra{6}{12}{17}{fill=black!22}
+  \barra{7}{19}{21}{fill=black!65}
+  \barra{8}{22}{25}{fill=black!65}
+  \barra{9}{26}{27}{fill=black!65}
+  \barra{10}{28}{30}{dashed, fill=white}
+  \draw[fill=black!65] (0,-11.6) rectangle (0.8,-11.2); \node[anchor=west] at (0.9,-11.4) {caminho crítico};
+  \draw[fill=black!22] (8,-11.6) rectangle (8.8,-11.2); \node[anchor=west] at (8.9,-11.4) {com folga};
+  \draw[dashed] (15,-11.6) rectangle (15.8,-11.2); \node[anchor=west] at (15.9,-11.4) {reserva};
+\end{tikzpicture}
+\caption{Gráfico de Gantt do cronograma, em dias de trabalho}
+\end{figure}
+
+\subsection{Controle do Cronograma e Mudanças}
+
+O andamento é comparado com o plano durante todo o projeto. Um atraso de mais de um dia numa atividade do caminho crítico leva a reorganizar as atividades seguintes usando a reserva, sem passar dos 30 dias. Correções que não mudam o escopo são feitas direto; uma funcionalidade nova só entra depois de estimar o tempo e o custo, apontar as atividades e os pacotes afetados, o impacto no prazo e os novos riscos. Três mudanças foram aprovadas assim:
+
+{\small
+\noindent\begin{tabularx}{\textwidth}{|C{1.0cm}|C{1.1cm}|Y|C{1.1cm}|L{2.5cm}|L{2.4cm}|}
+  \hline
+  \textbf{ID} & \textbf{Data} & \textbf{Mudança} & \textbf{Horas} & \textbf{Afeta} & \textbf{Coberta por} \\ \hline
+  SM01 & 02/11 & Vários proprietários, cada um com o seu espaço; ingresso com QR Code; envio pelo WhatsApp & 12 & P4 a P8; novo risco R8 & Reserva de contingência \\ \hline
+  SM02 & 03/12 & Layout para computador e fluxo de reserva mais simples & 12 & P3, P5, P6 e P8 & Reserva de contingência \\ \hline
+  SM03 & 05/12 & Cancelamento pelo proprietário, com o motivo enviado ao cliente pelo WhatsApp & 4 & P6 e P8 & Folga de P9 \\ \hline
+\end{tabularx}\par}
+
+SM01 e SM02 consumiram as 24 horas da reserva (3 dias, 2 integrantes, 4 horas por dia). SM03 chegou depois e coube na folga de P9. O prazo e o orçamento total não mudaram.
+
+\textbf{Situação em 05/12/2026:} P1 a P7 concluídas. P8 e P9 em andamento: os 161 testes do aplicativo e os 55 testes das regras passam, e a versão final foi publicada em 05/12/2026; faltam os testes manuais em aparelho real e a entrega do \texttt{.zip}.
+
+\section{Plano de Gerenciamento de Riscos}
+
+Cada risco recebe probabilidade (P) e impacto (I) de 1 (baixo) a 3 (alto). O grau é P $\times$ I: 1 ou 2 é baixo, 3 ou 4 é moderado, 6 é alto e 9 é crítico. Os valores são estimativas qualitativas da equipe.
+
+{\small
+\noindent\begin{tabularx}{\textwidth}{|C{0.7cm}|Y|L{2.0cm}|C{0.5cm}|C{0.5cm}|L{2.1cm}|}
+  \hline
+  \textbf{ID} & \textbf{Risco} & \textbf{Classe} & \textbf{P} & \textbf{I} & \textbf{Grau} \\ \hline
+  R1 & Consultas lentas de quadras e horários atrapalham a reserva & Técnico & 2 & 2 & Moderado (4) \\ \hline
+  R2 & Falha na integração do Flutter com o Firebase impede gravar e consultar reservas & Técnico & 2 & 3 & Alto (6) \\ \hline
+  R3 & Falha de configuração na hospedagem perto da entrega & Cronograma & 2 & 3 & Alto (6) \\ \hline
+  R4 & Demora ou divergência com a coordenação sobre os requisitos gera retrabalho & Externo & 2 & 3 & Alto (6) \\ \hline
+  R5 & Só um integrante domina a configuração do Firebase & Equipe & 2 & 3 & Alto (6) \\ \hline
+  R6 & Limite de requisições do plano gratuito excedido & Ferramentas & 1 & 3 & Moderado (3) \\ \hline
+  R7 & Limite diário contornado com vários telefones, já que o cliente não tem conta & Escopo & 2 & 1 & Baixo (2) \\ \hline
+  R8 & Espaços falsos criados pelo cadastro aberto de proprietários (SM01) & Escopo & 1 & 2 & Baixo (2) \\ \hline
+\end{tabularx}\par}
+
+Mitigação é feita antes, para reduzir a chance ou o efeito; contingência é a resposta se o risco ocorrer.
+
+{\small
+\begin{xltabular}{\textwidth}{|C{0.7cm}|Y|Y|Y|}
+  \hline
+  \textbf{ID} & \textbf{Mitigação} & \textbf{Contingência} & \textbf{Situação em 05/12/2026} \\ \hline
+  \endhead
+  R1 & Medir as consultas e buscar só a quadra e as datas exibidas & Achar a consulta lenta e simplificá-la antes de novos recursos & Executada: horários em 1,6 a 1,9 s no site publicado (meta Q10) \\ \hline
+  R2 & Protótipo que grava e lê uma reserva; testar a integração a cada mudança & Concentrar a equipe na operação que falhou, sem confirmar reserva antes da gravação & Executada: reserva em transação; 161 testes do app e 55 das regras \\ \hline
+  R3 & Publicar cedo e testar os fluxos no ambiente hospedado & Voltar à última versão boa, corrigir e usar a reserva; avisar a coordenação se o prazo correr risco & Executada: publicações em 31/10, 05/11 e 05/12; falta o teste no celular \\ \hline
+  R4 & Dúvidas por escrito, protótipo e decisões registradas & Pedir validação do ponto divergente e seguir com tarefas independentes & Em andamento: premissas na Visão; validação com a coordenação não registrada \\ \hline
+  R5 & Configurar o Firebase em conjunto e documentar os passos & O outro integrante assume seguindo a documentação & Parcial: passos no \texttt{README} \\ \hline
+  R6 & Acompanhar o consumo e evitar chamadas repetidas & Respeitar o intervalo do serviço; avaliar plano pago com a reserva de infraestrutura & Em andamento: plano gratuito, sem Cloud Functions \\ \hline
+  R7 & Registrar a premissa; mostrar nome e telefone de cada reserva ao proprietário & Aceitar; o proprietário bloqueia horários; verificação em servidor só por mudança & Executada \\ \hline
+  R8 & Espaço publicado só com e-mail confirmado; regras isolam cada espaço & Despublicar o espaço e bloquear a conta no console do Firebase & Executada e coberta pelos testes das regras \\ \hline
+\end{xltabular}}
+
+R2 a R5 (grau alto) têm prioridade; R1 e R6 são monitorados; R7 e R8 são acompanhados. A reserva de 3 dias é única e compartilhada por todos os riscos, e foi consumida pelas mudanças SM01 e SM02 (seção 5.3). Os riscos são revistos junto com o acompanhamento do cronograma.
+
+\section{Plano de Gerenciamento da Qualidade}
+
+\textbf{Política:} entregar um sistema que cumpra os requisitos da Visão, que nunca aceite reserva duplicada nem além do limite diário, simples de usar e verificável por testes, com documentos coerentes entre si e com o sistema. As metas valem para a versão entregue; a última medição é de 05/12/2026.
+
+{\small
+\begin{xltabular}{\textwidth}{|C{0.7cm}|L{2.6cm}|Y|L{2.0cm}|Y|}
+  \hline
+  \textbf{ID} & \textbf{Critério} & \textbf{Métrica} & \textbf{Meta} & \textbf{Medição} \\ \hline
+  \endhead
+  \multicolumn{5}{|l|}{\textbf{Produto}} \\ \hline
+  Q1 & Funcionalidade & Requisitos funcionais atendidos (matriz de rastreabilidade) & 22 de 22 & 22 de 22 \\ \hline
+  Q2 & Cenários de aceite & Cenários da Visão cobertos por teste automatizado & 5 de 5 & 5 de 5 \\ \hline
+  Q3 & Integridade & Reservas duplicadas ou acima do limite nos testes de concorrência & 0 & 0 \\ \hline
+  Q4 & Testes & Testes do aplicativo que passam (\texttt{flutter test}) & 100\% & 161 de 161 \\ \hline
+  Q5 & Cobertura & Linhas cobertas, no total e em cada camada & $\geq$ 80\% & 93,4\% (domínio 87,6\%, dados 98,1\%, telas 94,5\%) \\ \hline
+  Q6 & Análise estática & Avisos do \texttt{flutter analyze} & 0 & 0 \\ \hline
+  Q7 & Formatação e compilação & \texttt{dart format} e \texttt{flutter build web} & Sem erro & Sem erro \\ \hline
+  Q8 & Segurança de acesso & Acesso sem login e escrita de estranhos barrados nos testes das regras & 100\% & 55 de 55 \\ \hline
+  Q9 & Usabilidade & Passos para reservar; tempo de um usuário novo & $\leq$ 4 passos; $\leq$ 2 min & 3 passos no computador e 4 no celular; tempo a medir \\ \hline
+  Q10 & Desempenho & Tempo para mostrar os horários no site publicado (R1) & $\leq$ 2 s & 1,6 a 1,9 s; 0,1 s ao trocar de dia \\ \hline
+  Q11 & Responsividade & Layout no celular, no tablet e no computador; contraste & Sem quebra; $\geq$ 4,5:1 & Sem quebra em 390, 820 e 1440 px; falta aparelho real \\ \hline
+  Q12 & Versão publicada & Teste de fumaça depois de cada publicação & 100\% & Site no ar com o banco real; falta o teste completo no celular \\ \hline
+  \multicolumn{5}{|l|}{\textbf{Projeto}} \\ \hline
+  Q13 & Prazo & Atraso no caminho crítico & $\leq$ 1 dia; total $\leq$ 30 dias & Entrega no prazo \\ \hline
+  Q14 & Custos & Desvio do custo real por atividade & $\leq$ 10\% & Não medido: horas reais não anotadas \\ \hline
+  Q15 & Riscos & Riscos altos com mitigação executada & 4 de 4 & 2 de 4 (R2 e R3) \\ \hline
+  Q16 & Documentação & Divergências de números e IDs entre os documentos & 0 & 0 \\ \hline
+\end{xltabular}}
+
+\begin{itemize}[itemsep=0.2em]
+  \item \textbf{Garantia (prevenir defeitos):} integração contínua no GitHub Actions a cada \emph{push} e \emph{pull request} (formatação, análise, testes, compilação e regras do Firestore no emulador); revisão de cada pull request pelo outro integrante; regras de negócio numa única classe, repetidas nas regras do Firestore; protótipo antes do código; matriz de rastreabilidade conferida a cada versão.
+  \item \textbf{Controle (detectar defeitos):} testes de unidade, testes das telas com banco simulado, testes das regras e da concorrência no emulador, análise estática e roteiro de aceite na versão publicada. As métricas são medidas ao fim de P7 e de P8 e antes da entrega.
+  \item \textbf{Defeitos:} um defeito crítico (reserva duplicada, área administrativa aberta, perda de dados) bloqueia a publicação e ganha um teste novo; um maior (falha num fluxo principal) é corrigido em P9; um menor (texto, espaçamento) é corrigido se houver tempo.
+  \item \textbf{Aceite da entrega:} metas Q1 a Q8, Q12 e Q16 atingidas, nenhum defeito crítico ou maior aberto, cenários de aceite passando na versão publicada e documentos na versão vigente.
+\end{itemize}
+
+\section{Planilha de Custos}
+
+O valor-hora de \rs{40,00} é uma referência de custo de oportunidade: o trabalho é acadêmico e não é pago. Cada integrante dedica 4 horas por dia de trabalho, e as durações e os responsáveis são os do cronograma. Custo de cada atividade = dias $\times$ responsáveis $\times$ 4 h $\times$ \rs{40,00}.
+
+{\small
+\noindent\begin{tabularx}{\textwidth}{|C{0.7cm}|Y|C{1.6cm}|C{1.0cm}|C{1.1cm}|r|}
+  \hline
+  \textbf{ID} & \textbf{Atividade} & \textbf{Resp.} & \textbf{Dias} & \textbf{Horas} & \textbf{Custo (R\$)} \\ \hline
+  P1 & Planejamento inicial & Ambos & 3 & 24 & 960,00 \\ \hline
+  P2 & Revisão dos requisitos & Ambos & 3 & 24 & 960,00 \\ \hline
+  P3 & Protótipo das telas & Samuell & 4 & 16 & 640,00 \\ \hline
+  P4 & Estrutura de dados e regras principais & Gustavo & 5 & 20 & 800,00 \\ \hline
+  P5 & Desenvolvimento da área do cliente & Samuell & 7 & 28 & 1.120,00 \\ \hline
+  P6 & Desenvolvimento da área administrativa & Gustavo & 6 & 24 & 960,00 \\ \hline
+  P7 & Integração do sistema & Ambos & 3 & 24 & 960,00 \\ \hline
+  P8 & Testes do sistema & Ambos & 4 & 32 & 1.280,00 \\ \hline
+  P9 & Correções e versão final & Ambos & 2 & 16 & 640,00 \\ \hline
+  \multicolumn{4}{|l|}{\textbf{Total de pessoal} (104 horas por integrante)} & \textbf{208} & \textbf{8.320,00} \\ \hline
+\end{tabularx}\par}
+
+{\small
+\noindent\begin{tabularx}{\textwidth}{|L{4.6cm}|Y|r|}
+  \hline
+  \textbf{Componente} & \textbf{Detalhe} & \textbf{Valor (R\$)} \\ \hline
+  Recursos humanos & 208 horas, tabela acima & 8.320,00 \\ \hline
+  Ferramentas e serviços & Firebase, GitHub e Figma nos planos gratuitos; Flutter, VS Code, GanttProject, LaTeX e WhatsApp sem custo & 0,00 \\ \hline
+  Computadores & Já pertencem aos integrantes & 0,00 \\ \hline
+  Internet e energia & Rateio de \rs{40,00} por integrante & 80,00 \\ \hline
+  \textbf{Linha de base de custos} & & \textbf{8.400,00} \\ \hline
+  Reserva de contingência de trabalho & 3 dias $\times$ 2 integrantes $\times$ 4 h $\times$ \rs{40,00} (24 horas) & 960,00 \\ \hline
+  Reserva de contingência de infraestrutura & Plano pago do Firebase (R6) ou domínio próprio (R3) & 100,00 \\ \hline
+  \textbf{Orçamento total} & & \textbf{9.460,00} \\ \hline
+\end{tabularx}\par}
+
+O desembolso real previsto é de \rs{80,00}, ou até \rs{180,00} se a reserva de infraestrutura for usada; o restante mede o esforço da equipe. A reserva de trabalho (\rs{960,00}) foi consumida pelas mudanças SM01 e SM02, e as 4 horas de SM03 (\rs{160,00}) saíram da folga de P9, sem alterar o orçamento total. O controle previsto compara o valor agregado (EV) com o custo real (AC), e um desvio acima de 10\% numa atividade leva a rever o cronograma e a reserva. Como a equipe não anotou as horas reais, esse controle não pôde ser feito (meta Q14).
+
 \section{Comunicação, Partes Interessadas e Equipe}
 
-\subsection{Partes Interessadas}
+As partes interessadas estão na seção 2.2. O professor, de maior influência, foi gerenciado pelo cumprimento do enunciado e pelo registro das premissas, para que cada decisão pudesse ser conferida; as necessidades do cliente e do proprietário foram acompanhadas pela matriz de rastreabilidade.
 
-As partes interessadas estão registradas no Documento de Visão (seção 2.3): o professor da disciplina, que define o escopo e avalia o projeto; o proprietário do espaço e o cliente, representados pelos requisitos e pelos cenários de teste; a equipe; e o Google, fornecedor do Firebase. O professor, de maior influência, foi gerenciado pelo cumprimento do enunciado e pelo registro explícito das premissas, para que cada decisão pudesse ser conferida. As necessidades do proprietário e do cliente foram acompanhadas pela matriz de rastreabilidade, que liga cada requisito ao código e ao teste que o cobre.
+{\small
+\noindent\begin{tabularx}{\textwidth}{|Y|L{2.0cm}|Y|L{2.0cm}|L{2.2cm}|}
+  \hline
+  \textbf{Informação} & \textbf{Para quem} & \textbf{Canal} & \textbf{Frequência} & \textbf{Responsável} \\ \hline
+  Andamento, dúvidas e combinados & Equipe & WhatsApp & Diária & Os dois \\ \hline
+  Mudanças de escopo (SM01 a SM03) & Equipe e professor & WhatsApp para decidir; registro no cronograma, na EAP e nos custos & A cada mudança & Os dois \\ \hline
+  Código, revisão e testes & Equipe & Pull request no GitHub, revisado pelo outro integrante, com integração contínua & A cada entrega de código & Autor; o outro revisa \\ \hline
+  Situação do projeto & Professor & Documentos com histórico de revisão e entrega no Moodle & A cada entrega & Os dois \\ \hline
+  Resultado e lições aprendidas & Professor e turma & Apresentação do protótipo funcional & Na apresentação & Os dois \\ \hline
+\end{tabularx}\par}
 
-\subsection{Plano de Comunicações}
+O projeto não teve um gerente formal: as decisões foram tomadas pelos dois na conversa diária, e cada um respondeu pelos pacotes que o cronograma lhe deu (Samuell por P3 e P5, Gustavo por P4 e P6, os dois pelo restante).
 
-\begin{table}[h]
-  \centering
-  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{2.1cm}|>{\raggedright\arraybackslash}p{2.4cm}|}
-    \hline
-    \textbf{Informação} & \textbf{Para quem} & \textbf{Canal} & \textbf{Frequência} & \textbf{Responsável} \\ \hline
-    Andamento, dúvidas e combinados & Equipe & WhatsApp & Diária & Os dois integrantes \\ \hline
-    Decisões de escopo (mudanças SM01 a SM03) & Equipe e professor & WhatsApp para decidir; registro no Tempo (seção 6.2), na EAP (seção 7.1) e nos Custos (seção 5.1) & A cada mudança & Os dois integrantes \\ \hline
-    Código, revisão e resultado dos testes & Equipe & GitHub: pull request com a descrição do que mudou, revisão do outro integrante e integração contínua & A cada entrega de código & Autor do pull request; o outro revisa \\ \hline
-    Situação do projeto & Professor & Documentos com histórico de revisão e entrega no Moodle & A cada entrega & Os dois integrantes \\ \hline
-    Resultado e lições aprendidas & Professor e turma & Apresentação do protótipo funcional & Na data da apresentação & Os dois integrantes \\ \hline
-  \end{tabularx}
-  \caption{Plano de comunicações}
-\end{table}
-
-\subsection{Organização da Equipe e Habilidades Interpessoais}
-
-O projeto não teve um gerente formal. As decisões foram tomadas pelos dois integrantes em conjunto, na conversa diária pelo WhatsApp, e cada um respondeu pelos pacotes que o cronograma lhe atribuiu: Samuell pelo protótipo e pela área do cliente (P3 e P5), Gustavo pelos dados, pelas regras e pela área administrativa (P4 e P6), e os dois pelo restante. As funções de gerência (planejar, acompanhar e controlar as mudanças) ficaram com os dois.
-
-\begin{itemize}[itemsep=0.4em]
-  \item \textbf{Comunicação.} A conversa diária manteve os dois a par do andamento. O que precisava durar (decisões de escopo, critérios de aceite, resultados de testes) foi registrado nos documentos e nos pull requests, com a descrição do que mudou e de como testar.
-  \item \textbf{Gerenciamento de conflitos.} O trabalho foi dividido por pacotes e por arquivos, para que os dois não alterassem o mesmo arquivo ao mesmo tempo, o que evitou conflitos de integração no código. Divergências técnicas foram decididas por critérios objetivos: o requisito, o critério de aceite da EAP e a integração contínua. No pull request da área administrativa, a revisão pediu uma correção porque a integração contínua falhou com uma versão mais nova do Flutter; a correção entrou como um commit no mesmo pull request, sem retrabalho.
-  \item \textbf{Confiança.} Tudo ficou visível para os dois: o código e o histórico no repositório, as versões dos documentos e o resultado da integração contínua a cada alteração. A revisão dos pull requests e o cumprimento dos prazos de cada pacote sustentaram a confiança na divisão do trabalho.
+\begin{itemize}[itemsep=0.2em]
+  \item \textbf{Comunicação:} a conversa diária manteve os dois a par do andamento; o que precisava durar (decisões de escopo, critérios de aceite, resultados de testes) ficou nos documentos e nos pull requests.
+  \item \textbf{Conflitos:} o trabalho foi dividido por pacotes e por arquivos, para que os dois não mexessem no mesmo arquivo ao mesmo tempo. Divergências técnicas foram decididas pelo requisito, pelo critério de aceite e pela integração contínua.
+  \item \textbf{Confiança:} o código, o histórico, as versões dos documentos e o resultado da integração contínua ficaram visíveis para os dois, e cada pull request foi revisado pelo outro antes de entrar.
 \end{itemize}
 
 \section{Conclusão e Aprendizados}
 
-O trabalho mostrou como os artefatos de planejamento e o produto se influenciam. Os principais aprendizados do grupo foram:
-
-\begin{itemize}[itemsep=0.5em]
-  \item \textbf{Documentos e sistema se afastam rápido.} Ao conferir o enunciado, os documentos e o sistema, apareceram lacunas que nenhum dos três mostrava sozinho: o relatório por período exigido pelo enunciado não existia no aplicativo, a edição de quadras e o resumo do dia da Visão estavam incompletos e o \texttt{README} descrevia um estado anterior. Manter uma matriz de rastreabilidade e revisá-la a cada versão evita esse desvio.
-  \item \textbf{Premissas explícitas reduzem o retrabalho.} O enunciado não diz como identificar um cliente que não tem conta. A decisão de usar o telefone é simples, mas determina o limite diário, o relatório e um risco (R7). Registrá-la como premissa e como risco deixou a limitação visível.
-  \item \textbf{Regras de integridade pertencem ao servidor.} Garantir que duas pessoas não reservem o mesmo horário exigiu uma transação e uma trava por horário, validadas por regras do Firestore e por testes de concorrência no emulador. Testar no ambiente real é o que reduz o risco R2.
-  \item \textbf{Publicar cedo reduz o risco de hospedagem.} Ter a versão no ar desde o início (risco R3) permite descobrir diferenças entre o ambiente local e o hospedado enquanto ainda há folga no cronograma.
-  \item \textbf{Cronograma relativo precisa de uma âncora.} Planejar em dias de trabalho sem datas dificulta comparar o plano com o prazo real; relacionar os dias à data de entrega (06/12/2026) deixa a folga visível.
-  \item \textbf{Mudança de escopo precisa de controle.} Novas funcionalidades, como os vários espaços, o layout para computador e o cancelamento pelo proprietário, só entraram depois de estimar o tempo, identificar os pacotes da EAP afetados e avaliar os riscos. Sem esse registro, a reserva de contingência teria sido gasta sem que ninguém soubesse em quê; com ele, quando a reserva acabou, ficou claro que a última mudança teria de caber na folga de uma atividade.
-  \item \textbf{Equipe pequena exige conhecimento compartilhado.} Com apenas dois integrantes, documentar a configuração do Firebase e revisar o trabalho um do outro reduz a dependência de uma só pessoa (risco R5).
-  \item \textbf{Elaboração progressiva precisa de registro.} O plano foi detalhado aos poucos: cada documento passou por várias versões (a Visão, da 1.0 à 1.5), sempre com o motivo no histórico de revisão. Isso permitiu mudar o escopo sem perder a coerência entre os documentos.
-  \item \textbf{Sem apontamento de horas não há controle de custos.} A equipe não anotou as horas reais de trabalho, e por isso o desvio de custos (meta Q14 do Plano de Qualidade) não pôde ser medido. Num próximo projeto, um registro simples das horas por atividade, feito a cada dia, permitiria comparar o realizado com o planejado.
-  \item \textbf{Qualidade se mede.} Transformar “funciona” em metas (testes que passam, avisos de análise, cobertura, cenários de aceite) tornou o estado do projeto verificável e mostrou o que ainda falta: testes em aparelhos reais, medição de desempenho e registro das horas reais.
+\begin{itemize}[itemsep=0.3em]
+  \item \textbf{Documentos e sistema se afastam rápido.} Ao conferir o enunciado, os documentos e o sistema, apareceram lacunas que nenhum deles mostrava sozinho, como o relatório por período, que ainda não existia no aplicativo. A matriz de rastreabilidade, revista a cada versão, evita esse desvio.
+  \item \textbf{Premissas explícitas reduzem o retrabalho.} Identificar o cliente sem conta pelo telefone parece simples, mas define o limite diário, o relatório e um risco (R7). Registrar a decisão deixou a limitação visível.
+  \item \textbf{Integridade se garante no servidor.} Impedir duas reservas no mesmo horário exigiu uma transação e uma trava por horário, validadas pelas regras do Firestore e por testes de concorrência.
+  \item \textbf{Publicar cedo reduz o risco.} Ter o sistema no ar desde o início (R3) mostrou as diferenças entre o ambiente local e o hospedado enquanto ainda havia folga.
+  \item \textbf{Mudança de escopo precisa de controle.} Estimar, apontar os pacotes afetados e avaliar os riscos antes de aceitar cada mudança mostrou quando a reserva acabou e que a última mudança teria de caber na folga de uma atividade.
+  \item \textbf{Sem apontamento de horas não há controle de custos.} Como a equipe não anotou as horas reais, o desvio de custos (Q14) não pôde ser medido. Um registro diário simples resolveria isso num próximo projeto.
+  \item \textbf{Qualidade se mede.} Metas objetivas (testes, avisos de análise, cobertura, cenários de aceite) tornaram o estado do projeto verificável e mostraram o que ainda falta, como o teste em aparelho real.
 \end{itemize}
 
-Ficam como trabalhos futuros os itens fora do escopo da EAP: pagamento e preço das quadras, notificações e a verificação do limite diário em servidor próprio, caso o risco R7 se concretize.
+Ficam como trabalhos futuros o pagamento e o preço das quadras, as notificações e a verificação do limite diário em servidor próprio, caso o risco R7 se concretize.
 
-\section*{Repositório}
+\section*{Repositório e Links}
 
-Código-fonte, testes, regras do Firestore e documentação: \repositorio
-
-Versão publicada: \appurl
+\begin{itemize}[itemsep=0.2em]
+  \item Código-fonte, testes, regras do Firestore e documentos completos: \repositorio
+  \item Sistema publicado: \appurl
+  \item Como testar o sistema numa máquina: \texttt{docs/como-testar.md}
+  \item Protótipo (Figma) e imagens das telas: \texttt{docs/prototipo/}
+\end{itemize}
 
 \end{document}
