@@ -49,4 +49,5 @@ Também em `docs/`:
 - [como-testar.md](docs/como-testar.md): como testar o sistema inteiro na sua máquina;
 - [prototipo/](docs/prototipo/README.md): link do protótipo no Figma, imagens das telas e guia de design;
 - [modelagem/](docs/modelagem/README.md): modelagem do banco de dados (modelo conceitual, coleções do Firestore, integridade e regras de acesso);
+- [apresentacao/](docs/apresentacao): slides da apresentação do trabalho, em PowerPoint e PDF;
 - [latex/](docs/latex): fontes dos PDFs (`bash docs/latex/build.sh`, precisa de `pdflatex`).
