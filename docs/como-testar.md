@@ -10,7 +10,16 @@ Nos níveis 2 e 3 nada é gravado no banco real: o banco local (Firebase Emulato
 
 ## 1. Sem instalar nada: o site publicado
 
-Abra https://rali-4d19d.web.app no navegador do computador ou do celular. As reservas feitas ali vão para o banco real do projeto. Para testar a área do proprietário no site, crie uma conta em "Sou o proprietário" > "Criar o meu espaço", com um e-mail seu, porque o espaço só é publicado depois de confirmar o e-mail.
+Abra https://rali-4d19d.web.app no navegador do computador ou do celular. As reservas feitas ali vão para o banco real do projeto.
+
+Para testar a área do proprietário no site, toque em "Sou o proprietário" e entre com a conta de demonstração:
+
+- E-mail: `professor@rali.test`
+- Senha: `rali-professor-2026`
+
+Essa conta administra a Arena de Demonstração, já publicada, com as quadras Ouro, Pedra-sabão e Itacolomi. A agenda começa vazia: para ver reservas nela, faça antes algumas reservas como cliente na Arena de Demonstração. Com isso, os passos 10 a 16 do roteiro (seção 6) também valem no site, com essa conta no lugar de `dono@rali.app`.
+
+Para testar o cadastro de um espaço novo (passo 17), use em "Criar o meu espaço" um e-mail seu, porque o espaço só é publicado depois de confirmar o e-mail.
 
 ## 2. O que instalar
 
